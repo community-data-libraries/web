@@ -225,24 +225,60 @@ function listen(): void {
       );
     } else if (el.matches('.view-btn[data-view]')) {
       track('catalog_layout_changed', { layout: (el as HTMLElement).dataset.view });
-    } else if (el.id === 'catalog-reset-btn') {
+    } else if (el.id === 'catalog-reset-btn' || el.id === 'catalog-clear-all') {
       track('catalog_filters_reset');
+    } else if (el.matches('.chip[data-filter]') && document.getElementById('catalog-filter-form')) {
+      // A tag on a result card applies that filter. Wait for the page to update the count.
+      const { filter, value } = (el as HTMLElement).dataset;
+      window.setTimeout(() =>
+        track('catalog_filter_changed', {
+          filter,
+          value,
+          selected: true,
+          via: 'tag_chip',
+          results: resultCount(),
+        })
+      );
+    } else if (el.matches('.active-filter-chip[data-remove-filter]')) {
+      // The search chip's value is free text, so only the filter name is sent for it.
+      const { removeFilter: filter, value } = (el as HTMLElement).dataset;
+      window.setTimeout(() =>
+        track('catalog_filter_changed', {
+          filter,
+          value: filter === 'q' ? undefined : value,
+          selected: false,
+          via: 'active_filter',
+          results: resultCount(),
+        })
+      );
     } else if (el.matches('.js-email')) {
       track('contact_email_clicked', {}, { leaving: true });
     }
   });
 
   document.addEventListener('change', (e) => {
-    const field = e.target as HTMLSelectElement | null;
-    if (!field || field.tagName !== 'SELECT') return;
-    if (field.closest('#catalog-filter-form')) {
-      if (field.name === 'sort') track('catalog_sorted', { sort: field.value });
-      else if (field.value)
+    const field = e.target as HTMLInputElement | HTMLSelectElement | null;
+    if (!field) return;
+    if (field.id === 'catalog-sort') {
+      track('catalog_sorted', { sort: field.value });
+    } else if (field.closest('#catalog-filter-form')) {
+      // Catalog filters are checkboxes (state, county, theme, pedagogicalTag).
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+        track('catalog_filter_changed', {
+          filter: field.name,
+          value: field.value,
+          selected: field.checked,
+          results: resultCount(),
+        });
+      } else if (field.value) {
         track('catalog_filter_changed', {
           filter: field.name,
           value: field.value,
           results: resultCount(),
         });
+      }
+    } else if (field.tagName !== 'SELECT') {
+      return;
     } else if (field.id === 'county-filter' && field.value) {
       track('preview_county_selected', {
         county_fips: field.value,
@@ -257,7 +293,7 @@ function listen(): void {
   let searchTimer: number | undefined;
   document.addEventListener('input', (e) => {
     const field = e.target as HTMLInputElement | null;
-    if (!field?.closest('#catalog-filter-form') || field.name !== 'q') return;
+    if (!field?.closest('#catalog-search-form, #catalog-filter-form') || field.name !== 'q') return;
     window.clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => {
       const term = cleanSearchTerm(field.value);

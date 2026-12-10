@@ -108,10 +108,10 @@ Every event, including PostHog's own `$pageview` and `$pageleave`, also carries:
 | `cleaning_tab_viewed` | Cleaning steps / data tab | `tab` |
 | `cleaning_exported` | Cleaned data or notebook downloaded | `format` (`csv`, `xlsx`, `ipynb`), `steps` |
 | `cleaning_reset` | Notebook reset | |
-| `catalog_filter_changed` | A catalog filter set | `filter`, `value`, `results` |
+| `catalog_filter_changed` | A catalog filter checked or unchecked, a tag on a result clicked, or an active-filter chip removed | `filter`, `value`, `selected`, `via` (`tag_chip` or `active_filter`, when not the sidebar), `results` |
 | `catalog_searched` | Catalog search (after a 1.5 s pause in typing) | `term`, `results` |
 | `catalog_sorted` | Sort changed | `sort` |
-| `catalog_filters_reset` | Reset button | |
+| `catalog_filters_reset` | Reset or Clear All button | |
 | `catalog_layout_changed` | List / grid / table | `layout` |
 | `audience_selected` | Teacher / student / community view chosen | `audience` |
 | `dataset_suggestion_submitted` | Suggest a Dataset form sent | `geography_level`, `data_themes`, `submitter_role` |
