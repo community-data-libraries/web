@@ -244,23 +244,25 @@ test('fillMissing strategies', () => {
   );
 });
 
-test('rename, changeType, filterRows, dropDuplicates', () => {
+test('sampleRows and sampleByGroup', () => {
   assert.equal(
-    actionCell({ kind: 'rename', from: 'STNAME', to: 'state' }),
-    L('# Rename column STNAME to state', 'df = df.rename(columns={"STNAME": "state"})'),
+    actionCell({ kind: 'sampleRows', n: 500 }),
+    L(
+      '# Randomly sample 500 rows (the same rows on every run, kept in their original order)',
+      'df = df.sample(n=min(500, len(df)), random_state=0).sort_index()',
+    ),
   );
   assert.equal(
-    actionCell({ kind: 'changeType', column: 'AGE', to: 'number' }),
-    L("# Convert AGE to numbers (values that aren't numbers become missing)", 'df["AGE"] = pd.to_numeric(df["AGE"], errors="coerce")'),
+    actionCell({ kind: 'sampleByGroup', column: 'COUNTY', n: 500 }),
+    L(
+      "# Randomly sample about 500 rows, keeping each COUNTY group's share of rows (the same rows on every run)",
+      'share = min(1, 500 / len(df)) if len(df) else 1',
+      'df = df.groupby("COUNTY", group_keys=False, dropna=False).sample(frac=share, random_state=0).sort_index()',
+    ),
   );
-  assert.equal(
-    actionCell({ kind: 'changeType', column: 'AGE', to: 'text' }),
-    L('# Convert AGE to text', 'df["AGE"] = df["AGE"].astype("string")'),
-  );
-  assert.equal(
-    actionCell({ kind: 'changeType', column: 'DATE', to: 'date' }),
-    L("# Convert DATE to dates (values that aren't dates become missing)", 'df["DATE"] = pd.to_datetime(df["DATE"], errors="coerce")'),
-  );
+});
+
+test('filterRows, dropDuplicates', () => {
   assert.equal(
     actionCell({ kind: 'filterRows', condition: cond('STNAME', '==', 'Tennessee', false) }),
     L('# Keep only rows where STNAME == "Tennessee"', 'df = df[df["STNAME"] == "Tennessee"]'),
@@ -282,16 +284,16 @@ test('non-numeric text in a numeric condition is quoted, not emitted raw', () =>
 test('column names with quotes and spaces go through pyStr', () => {
   const name = 'Pop "2020" est';
   assert.equal(
-    actionCell({ kind: 'changeType', column: name, to: 'text' }),
-    L(`# Convert ${name} to text`, 'df["Pop \\"2020\\" est"] = df["Pop \\"2020\\" est"].astype("string")'),
+    actionCell({ kind: 'sampleByGroup', column: name, n: 3 }).split('\n')[2],
+    'df = df.groupby("Pop \\"2020\\" est", group_keys=False, dropna=False).sample(frac=share, random_state=0).sort_index()',
   );
   assert.match(actionCell({ kind: 'dropColumns', columns: [name] }), /columns=\["Pop \\"2020\\" est"\]\)$/);
 });
 
 test('newlines in names cannot break out of the comment line', () => {
-  const out = actionCell({ kind: 'rename', from: 'a\nimport os', to: 'b' });
-  assert.equal(out.split('\n').length, 2);
-  assert.ok(out.split('\n')[1].includes('"a\\nimport os"'));
+  const out = actionCell({ kind: 'sampleByGroup', column: 'a\nimport os', n: 3 });
+  assert.equal(out.split('\n').length, 3);
+  assert.ok(out.split('\n')[2].includes('"a\\nimport os"'));
 });
 
 test('toIpynb builds an nbformat 4.5 notebook', () => {

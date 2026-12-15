@@ -1,0 +1,117 @@
+---
+import Layout from '@layouts/Layout.astro';
+import { withBasePath } from '@lib/paths';
+import Notebook from '@components/notebook/Notebook';
+
+// The in-browser data cleaning notebook, on its own page under Data Resources.
+// Visitors upload a file they downloaded from the catalog; their work is saved in
+// the browser so a refresh picks up where they left off.
+---
+
+<Layout
+  title="Data Cleaning Notebook"
+  description="Clean a catalog dataset with Python (pandas) right in your browser, then export the result or a Jupyter notebook."
+>
+  <section class="data-cleaning-shell">
+    <nav aria-label="Breadcrumb">
+      <a href={withBasePath('/data-resources')} class="back-link">← Data Resources</a>
+    </nav>
+
+    <header class="page-header">
+      <p class="eyebrow">Data Resources</p>
+      <h1>Data Cleaning Notebook</h1>
+      <p class="intro">
+        Download a dataset from the <a href={withBasePath('/complete-catalog')}>Data Catalog</a> and upload it here.
+        Then clean it step by step, all in your browser, and export the cleaned data or a Jupyter notebook. Your
+        work is saved in this browser, so it&rsquo;s still here if you refresh the page.
+      </p>
+    </header>
+
+    <Notebook client:only="react" catalogHref={withBasePath('/complete-catalog')} />
+  </section>
+
+  <style>
+    .data-cleaning-shell {
+      display: grid;
+      gap: var(--space-6);
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-4) 0 var(--space-12);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      white-space: nowrap;
+    }
+
+    .page-header {
+      display: grid;
+      gap: var(--space-3);
+      max-width: 70ch;
+    }
+
+    .eyebrow {
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-secondary);
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 4vw, 3.5rem);
+    }
+
+    .intro {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--color-text-muted);
+      font-size: var(--font-size-lg);
+    }
+
+    /* Shared classes the notebook island uses (notebook.css relies on these). */
+    .data-cleaning-shell :global(.panel-card) {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .data-cleaning-shell :global(.section-title) {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+    }
+
+    .data-cleaning-shell :global(.btn-download) {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0.55em 1.1em;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1.5px solid var(--color-secondary);
+      background: var(--color-secondary);
+      color: #fff;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .data-cleaning-shell :global(.btn-download:hover) {
+      background: var(--color-secondary-light);
+      opacity: 1;
+    }
+  </style>
+</Layout>

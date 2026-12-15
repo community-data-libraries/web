@@ -7,16 +7,62 @@ export type ColumnInfo = DfInfo['columns'][number];
 export type ActionKind = CleaningAction['kind'];
 export type Strategy = 'mean' | 'median' | 'mode' | 'value';
 
-export const MENU_ITEMS: { kind: ActionKind; label: string }[] = [
-  { kind: 'dropColumns', label: 'Drop columns' },
-  { kind: 'dropRowsByPosition', label: 'Drop rows by position' },
-  { kind: 'dropRowsWhere', label: 'Drop rows where…' },
-  { kind: 'dropMissing', label: 'Drop missing values' },
-  { kind: 'fillMissing', label: 'Fill missing values' },
-  { kind: 'rename', label: 'Rename a column' },
-  { kind: 'changeType', label: "Change a column's type" },
-  { kind: 'filterRows', label: 'Keep only rows where…' },
-  { kind: 'dropDuplicates', label: 'Remove duplicate rows' },
+/** Menu entries; `description` is the hover/focus tooltip that explains the step in more depth. */
+export const MENU_ITEMS: { kind: ActionKind; label: string; description: string }[] = [
+  {
+    kind: 'dropColumns',
+    label: 'Drop columns',
+    description:
+      'Removes whole columns you check from the table. Useful for clearing out IDs, notes or other fields you will not analyze. The rows stay as they are.',
+  },
+  {
+    kind: 'dropRowsByPosition',
+    label: 'Drop rows by position',
+    description:
+      'Removes a block of rows by where they sit in the table, counting from 0. Handy for footnotes, totals or extra header lines at the top or bottom of a file.',
+  },
+  {
+    kind: 'dropRowsWhere',
+    label: 'Drop rows where…',
+    description:
+      'Removes every row that matches a test on one column, such as YEAR is less than 2010 or NAME contains "Total". All other rows are kept.',
+  },
+  {
+    kind: 'dropMissing',
+    label: 'Drop missing values',
+    description:
+      'Removes rows that have blank (missing) values. You can look at every column or only some, and drop a row when any value is blank or only when all of them are.',
+  },
+  {
+    kind: 'fillMissing',
+    label: 'Fill missing values',
+    description:
+      "Replaces blank values in the columns you choose instead of removing the rows. Fill with the column's average, middle value or most common value, or with a value you type.",
+  },
+  {
+    kind: 'filterRows',
+    label: 'Keep only rows where…',
+    description:
+      'The opposite of "Drop rows where…": keeps only the rows that match a test on one column, such as STATE is equal to "Tennessee", and removes the rest.',
+  },
+  {
+    kind: 'dropDuplicates',
+    label: 'Remove duplicate rows',
+    description:
+      'Removes rows that are exact copies of an earlier row, so each record is counted once. Rows that differ in any column are kept.',
+  },
+  {
+    kind: 'sampleRows',
+    label: 'Randomly sample rows',
+    description:
+      'Keeps a set number of rows picked at random, to make a large table smaller and faster to work with. A random pick keeps averages and spread close to the full data. The same rows are picked on every run.',
+  },
+  {
+    kind: 'sampleByGroup',
+    label: 'Randomly sample rows within groups',
+    description:
+      'Like a random sample, but picks rows inside each group of a column you choose (for example, county), so every group keeps its share of the data. Best when some groups are small and a plain random pick could miss them.',
+  },
 ];
 
 export const OPS: { op: Op; label: string }[] = [
@@ -39,8 +85,7 @@ export interface FormState {
   how: 'any' | 'all';
   strategy: Strategy;
   fillValue: string;
-  newName: string;
-  toType: 'number' | 'text' | 'date';
+  sampleSize: string;
 }
 
 export function emptyForm(): FormState {
@@ -54,8 +99,7 @@ export function emptyForm(): FormState {
     how: 'any',
     strategy: 'value',
     fillValue: '',
-    newName: '',
-    toType: 'number',
+    sampleSize: '',
   };
 }
 
@@ -119,6 +163,14 @@ function condition(f: FormState, columns: ColumnInfo[]): Condition | null {
 
 const WHOLE = /^\d+$/;
 
+/** A sample size from 1 to the current row count, or null. */
+function sampleSize(raw: string, rows: number): number | null {
+  const t = raw.trim();
+  if (!WHOLE.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= rows ? n : null;
+}
+
 /** The action for the current form, or null while the form is not valid. */
 export function buildAction(
   kind: ActionKind,
@@ -156,14 +208,14 @@ export function buildAction(
         numeric,
       };
     }
-    case 'rename': {
-      const to = f.newName.trim();
-      if (!find(columns, f.column) || to === '' || find(columns, to)) return null;
-      return { kind, from: f.column, to };
-    }
-    case 'changeType':
-      return find(columns, f.column) ? { kind, column: f.column, to: f.toType } : null;
     case 'dropDuplicates':
       return { kind };
+    case 'sampleRows':
+    case 'sampleByGroup': {
+      const n = sampleSize(f.sampleSize, rows);
+      if (n === null) return null;
+      if (kind === 'sampleRows') return { kind, n };
+      return find(columns, f.column) ? { kind, column: f.column, n } : null;
+    }
   }
 }

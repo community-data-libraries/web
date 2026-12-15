@@ -71,3 +71,7 @@ public/previews/
 # Playwright
 test-results/
 playwright-report/
+
+# Python bytecode caches
+__pycache__/
+*.pyc

@@ -1,6 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
-export type NotebookTab = 'steps' | 'data';
+export type NotebookTab = 'lite' | 'code' | 'data';
 
 interface TabDef {
   id: NotebookTab;

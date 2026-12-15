@@ -243,35 +243,41 @@ export default function ActionMenu({ columns, rows, disabled, disabledReason, on
             )}
           </>
         );
-      case 'rename':
-        return (
-          <>
-            {columnSelect('Column to rename')}
-            <label className="nb-field">
-              New name
-              <input type="text" value={form.newName} onChange={(e) => patch({ newName: e.target.value })} />
-            </label>
-            {form.newName.trim() !== '' && columns.some((c) => c.name === form.newName.trim()) && (
-              <p className="nb-hint">A column with that name already exists.</p>
-            )}
-          </>
-        );
-      case 'changeType':
-        return (
-          <>
-            {columnSelect('Column')}
-            <label className="nb-field">
-              Change to
-              <select value={form.toType} onChange={(e) => patch({ toType: e.target.value as FormState['toType'] })}>
-                <option value="number">Numbers</option>
-                <option value="text">Text</option>
-                <option value="date">Dates</option>
-              </select>
-            </label>
-          </>
-        );
       case 'dropDuplicates':
         return <p className="nb-hint">Rows that are exact copies of an earlier row will be removed.</p>;
+      case 'sampleRows':
+      case 'sampleByGroup':
+        return (
+          <>
+            {kind === 'sampleByGroup' ? (
+              <>
+                <p className="nb-hint">
+                  Rows are picked at random inside each group of the column you choose, so every group keeps about the
+                  same share of rows it has now. Use this when some groups are much smaller than others. Very small
+                  groups may end up with no rows.
+                </p>
+                {columnSelect('Group by column')}
+              </>
+            ) : (
+              <p className="nb-hint">
+                Rows are picked at random, so the sample keeps the overall patterns of the data. The same rows are
+                picked every time the notebook runs.
+              </p>
+            )}
+            <label className="nb-field">
+              Number of rows to keep
+              <input
+                type="text"
+                inputMode="numeric"
+                value={form.sampleSize}
+                onChange={(e) => patch({ sampleSize: e.target.value })}
+              />
+            </label>
+            <p className="nb-hint">
+              This table has {rows} {rows === 1 ? 'row' : 'rows'}, so choose a number from 1 to {rows}.
+            </p>
+          </>
+        );
       default:
         return null;
     }
@@ -299,10 +305,18 @@ export default function ActionMenu({ columns, rows, disabled, disabledReason, on
       {open && (
         <ul className="nb-action-list" id={`${uid}-list`}>
           {MENU_ITEMS.map((m) => (
-            <li key={m.kind}>
-              <button type="button" className="nb-action-item" onClick={() => choose(m.kind)}>
+            <li key={m.kind} className="nb-action-entry">
+              <button
+                type="button"
+                className="nb-action-item"
+                aria-describedby={`${uid}-${m.kind}-tip`}
+                onClick={() => choose(m.kind)}
+              >
                 {m.label}
               </button>
+              <span className="nb-tooltip" id={`${uid}-${m.kind}-tip`} role="tooltip">
+                {m.description}
+              </span>
             </li>
           ))}
         </ul>

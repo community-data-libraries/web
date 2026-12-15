@@ -31,12 +31,19 @@ test('menu lists the actions in the decided order', () => {
       'Drop rows where…',
       'Drop missing values',
       'Fill missing values',
-      'Rename a column',
-      "Change a column's type",
       'Keep only rows where…',
       'Remove duplicate rows',
+      'Randomly sample rows',
+      'Randomly sample rows within groups',
     ],
   );
+});
+
+test('every menu item has a tooltip description', () => {
+  for (const m of MENU_ITEMS) {
+    assert.ok(m.description.length > 40, m.label);
+    assert.notEqual(m.description, m.label);
+  }
 });
 
 test('dropColumns needs at least one column', () => {
@@ -135,26 +142,26 @@ test('fillMissing', () => {
   });
 });
 
-test('rename needs a new, different, unused name', () => {
-  assert.deepEqual(build('rename', { column: 'POP', newName: ' Population ' }), {
-    kind: 'rename',
-    from: 'POP',
-    to: 'Population',
-  });
-  assert.equal(build('rename', { column: 'POP', newName: '' }), null);
-  assert.equal(build('rename', { column: 'POP', newName: '  ' }), null);
-  assert.equal(build('rename', { column: 'POP', newName: 'POP' }), null);
-  assert.equal(build('rename', { column: 'POP', newName: 'AREA' }), null);
-  assert.equal(build('rename', { column: '', newName: 'x' }), null);
+test('sampleRows needs a whole number of rows from 1 to the row count', () => {
+  assert.deepEqual(build('sampleRows', { sampleSize: ' 4 ' }), { kind: 'sampleRows', n: 4 });
+  assert.deepEqual(build('sampleRows', { sampleSize: '10' }), { kind: 'sampleRows', n: 10 });
+  for (const sampleSize of ['', '0', '11', '2.5', '-1', 'abc']) {
+    assert.equal(build('sampleRows', { sampleSize }), null, sampleSize);
+  }
 });
 
-test('changeType and dropDuplicates', () => {
-  assert.deepEqual(build('changeType', { column: 'POP', toType: 'text' }), {
-    kind: 'changeType',
-    column: 'POP',
-    to: 'text',
+test('sampleByGroup also needs a column', () => {
+  assert.deepEqual(build('sampleByGroup', { column: 'STNAME', sampleSize: '5' }), {
+    kind: 'sampleByGroup',
+    column: 'STNAME',
+    n: 5,
   });
-  assert.equal(build('changeType', { column: '', toType: 'text' }), null);
+  assert.equal(build('sampleByGroup', { column: '', sampleSize: '5' }), null);
+  assert.equal(build('sampleByGroup', { column: 'GONE', sampleSize: '5' }), null);
+  assert.equal(build('sampleByGroup', { column: 'STNAME', sampleSize: '11' }), null);
+});
+
+test('dropDuplicates', () => {
   assert.deepEqual(build('dropDuplicates', {}), { kind: 'dropDuplicates' });
 });
 

@@ -34,10 +34,10 @@ export type CleaningAction =
       value?: string;
       numeric?: boolean;
     }
-  | { kind: 'rename'; from: string; to: string }
-  | { kind: 'changeType'; column: string; to: 'number' | 'text' | 'date' }
   | { kind: 'filterRows'; condition: Condition }
-  | { kind: 'dropDuplicates' };
+  | { kind: 'dropDuplicates' }
+  | { kind: 'sampleRows'; n: number }
+  | { kind: 'sampleByGroup'; column: string; n: number }; // stratified: each group keeps its share
 
 /** A Python double-quoted string literal that is valid for any input. */
 export function pyStr(s: string): string {
@@ -260,23 +260,20 @@ export function actionCell(action: CleaningAction): string {
       });
       return [`# Fill missing values in ${names(columns)} with ${commentText(what)}`, ...lines].join('\n');
     }
-    case 'rename':
-      return `# Rename column ${commentText(action.from)} to ${commentText(action.to)}\ndf = df.rename(columns={${pyStr(action.from)}: ${pyStr(action.to)}})`;
-    case 'changeType': {
-      const col = `df[${pyStr(action.column)}]`;
-      const n = commentText(action.column);
-      if (action.to === 'number') {
-        return `# Convert ${n} to numbers (values that aren't numbers become missing)\n${col} = pd.to_numeric(${col}, errors="coerce")`;
-      }
-      if (action.to === 'date') {
-        return `# Convert ${n} to dates (values that aren't dates become missing)\n${col} = pd.to_datetime(${col}, errors="coerce")`;
-      }
-      return `# Convert ${n} to text\n${col} = ${col}.astype("string")`;
-    }
     case 'filterRows':
       return `# Keep only rows where ${conditionText(action.condition)}\ndf = df[${conditionExpr(action.condition)}]`;
     case 'dropDuplicates':
       return '# Remove duplicate rows\ndf = df.drop_duplicates()';
+    // Fixed random_state: the same rows on every run. sort_index keeps the original row order.
+    case 'sampleRows':
+      return `# Randomly sample ${action.n} rows (the same rows on every run, kept in their original order)\ndf = df.sample(n=min(${action.n}, len(df)), random_state=0).sort_index()`;
+    case 'sampleByGroup':
+      // Proportional stratified sample; dropna=False keeps rows whose group value is missing.
+      return [
+        `# Randomly sample about ${action.n} rows, keeping each ${commentText(action.column)} group's share of rows (the same rows on every run)`,
+        `share = min(1, ${action.n} / len(df)) if len(df) else 1`,
+        `df = df.groupby(${pyStr(action.column)}, group_keys=False, dropna=False).sample(frac=share, random_state=0).sort_index()`,
+      ].join('\n');
   }
 }
 

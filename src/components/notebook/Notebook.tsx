@@ -1,8 +1,9 @@
-// "Clean this data" section on the Data Preview page. This file stays light: the
-// notebook itself (CodeMirror, Pyodide worker, SheetJS) is a separate chunk that
-// is only downloaded when the visitor clicks "Open notebook".
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
-import type { NotebookSource } from './notebookExcel';
+// The Data Cleaning Notebook page (Data Resources → Data Cleaning Notebook). This
+// file stays light: the notebook itself (CodeMirror, Pyodide worker, SheetJS) is a
+// separate chunk that is only downloaded when the visitor clicks "Open notebook",
+// or straight away when there is saved work to pick up again.
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { loadFile as loadSavedFile } from './notebookPersist';
 import './notebook.css';
 
 const NotebookPanel = lazy(() => import('./NotebookPanel'));
@@ -25,28 +26,29 @@ class NotebookErrorBoundary extends Component<{ children: ReactNode }, { failed:
   }
 }
 
-function sourceIdFromUrl(): string {
-  return new URLSearchParams(window.location.search).get('source')?.trim() ?? '';
-}
-
-export default function Notebook({ sources }: { sources: Record<string, NotebookSource> }) {
-  const [sourceId] = useState(sourceIdFromUrl);
+export default function Notebook({ catalogHref }: { catalogHref: string }) {
   const [open, setOpen] = useState(false);
-  const source = sources[sourceId];
 
-  // Hidden for unknown sources and ones with no file to download. A file the
-  // preview can't read can still be uploaded and cleaned here.
-  if (!source?.download?.url?.trim()) return null;
+  // A file saved from an earlier visit: reopen the notebook so the work comes back.
+  useEffect(() => {
+    let live = true;
+    void loadSavedFile().then((f) => {
+      if (live && f) setOpen(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   return (
     <section className="cdl-notebook panel-card" aria-labelledby="cdl-notebook-title">
       <h2 className="section-title" id="cdl-notebook-title">
-        Clean this data
+        Clean a dataset
       </h2>
       {open ? (
         <NotebookErrorBoundary>
           <Suspense fallback={<p className="nb-status">Loading notebook…</p>}>
-            <NotebookPanel sourceId={sourceId} source={source} />
+            <NotebookPanel catalogHref={catalogHref} />
           </Suspense>
         </NotebookErrorBoundary>
       ) : (

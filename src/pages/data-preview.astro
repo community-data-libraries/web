@@ -5,7 +5,6 @@ import { getCollection } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
 import { withBasePath } from '@lib/paths';
 import MetadataEditor from '@components/MetadataEditor.astro';
-import Notebook from '@components/notebook/Notebook';
 import {
   buildCatalogDescription,
   getGeographicDisplayTags,
@@ -67,11 +66,6 @@ const sources = Object.fromEntries(
         },
       ];
     })
-);
-
-// What the notebook needs to link to the provider and open an uploaded workbook.
-const notebookSources = Object.fromEntries(
-  (catalog?.sources ?? []).map(toSource).map(({ id, provider, download }) => [id, { provider, download }])
 );
 
 // ?community=<slug> preselects that library's county slice.
@@ -167,6 +161,7 @@ const pageData = {
               <span class="btn-icon" aria-hidden="true">↓</span>
               Download
             </a>
+            <a id="notebook-btn" class="btn-tutorial" href="#" hidden>Clean in notebook</a>
             <a class="btn-tutorial" href={tutorialHref}>See tutorial</a>
           </div>
         </div>
@@ -273,8 +268,6 @@ const pageData = {
           <p class="table-meta">Loading…</p>
         </div>
       </details>
-
-      <Notebook client:only="react" sources={notebookSources} />
     </div>
   </section>
 
@@ -478,6 +471,12 @@ const pageData = {
         download.href = source.providerUrl;
         download.textContent = 'Visit provider ↗';
       } else download.hidden = true;
+      // The cleaning notebook needs a file to download and upload.
+      if (source.downloadUrl) {
+        const notebook = $('notebook-btn') as HTMLAnchorElement;
+        notebook.href = withBasePath('/data-resources/data-cleaning');
+        notebook.hidden = false;
+      }
       $('account-warning').hidden = !source.requiresAccount;
 
       renderTags('topical-tags', source.topical, true);
@@ -1444,7 +1443,8 @@ const pageData = {
     .chart-controls[hidden],
     .table-panel[hidden],
     .tag-group[hidden],
-    .btn-download[hidden] {
+    .btn-download[hidden],
+    .btn-tutorial[hidden] {
       display: none;
     }
 

@@ -12,6 +12,7 @@ const exampleCommunityHref = libraryHref('knox-county');
 const mapHref = withBasePath('/maps');
 const dataResourcesHref = withBasePath('/data-resources');
 const submitHref = withBasePath('/submit');
+const dataCleaningHref = withBasePath('/data-resources/data-cleaning');
 const createCommunityHref = withBasePath('/create-community-library');
 
 const navItems = [
@@ -34,6 +35,7 @@ const navItemsAfter = [
 
 const dataResourcesItems = [
   { href: submitHref, label: 'Suggest a Data Resource' },
+  { href: dataCleaningHref, label: 'Data Cleaning Notebook' },
   { href: `${dataResourcesHref}#lesson-plans`, label: 'Lesson Plans & Resources' },
   { href: `${dataResourcesHref}#community-activities`, label: 'Community Activities' },
 ];

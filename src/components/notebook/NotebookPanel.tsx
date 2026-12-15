@@ -10,13 +10,15 @@ import {
   uploadKind,
   type NotebookFile,
 } from './notebookFiles';
-import { readLayout, uploadLayout, type NotebookSource } from './notebookExcel';
+import { readLayout, uploadLayout } from './notebookExcel';
+import { loadFile as loadSavedFile, saveFile } from './notebookPersist';
 import { safeFileName } from './pyodideProtocol';
 import { usePyodide, type DfInfo } from './usePyodide';
 import { useNotebookRunner } from './useNotebookRunner';
 import ActionMenu from './ActionMenu';
 import Cell from './Cell';
 import DataView from './DataView';
+import LiteView from './LiteView';
 import ExportMenu from './ExportMenu';
 import NotebookTabs, { type NotebookTab } from './NotebookTabs';
 import UploadZone, { UNSUPPORTED_FILE } from './UploadZone';
@@ -43,33 +45,20 @@ function CleaningStepSlot({ dfInfo, insertCellAndRun, disabled }: CleaningSlotPr
   );
 }
 
+/** Saved cell code lives under this key: the page has one notebook workspace. */
+const WORKSPACE = 'workspace';
+
 /**
- * The notebook never fetches datasets itself: visitors download the file from the
- * original provider (under the provider's terms of use) and upload it here.
+ * The notebook never fetches datasets itself: visitors download a file from the
+ * Data Catalog (the original provider, under its terms of use) and upload it here.
  */
-function GetTheData({ source }: { source: NotebookSource }) {
-  const provider = source.provider?.name || 'the data provider';
-  const href = source.download?.url || source.provider?.url;
+function GetTheData({ catalogHref }: { catalogHref: string }) {
   return (
     <div className="nb-get-data">
       <p className="nb-get-data-title">To start, get a copy of the data:</p>
       <ol>
         <li>
-          Download the dataset from {provider}
-          {href && (
-            <>
-              {': '}
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Go to the download from ${provider} (opens in a new tab)`}
-              >
-                go to the download ↗
-              </a>
-            </>
-          )}
-          . Getting it straight from the source means you use it under their terms.
+          Please go to the <a href={catalogHref}>Data Catalog</a> to download a dataset.
         </li>
         <li>Upload the file you downloaded below.</li>
       </ol>
@@ -77,9 +66,10 @@ function GetTheData({ source }: { source: NotebookSource }) {
   );
 }
 
-const RESTARTED ='Python restarted. Run the cells again to rebuild df.';
+const RESTARTED = 'Python restarted. Run the cells again to rebuild df.';
 
-export default function NotebookPanel({ sourceId, source }: { sourceId: string; source: NotebookSource }) {
+export default function NotebookPanel({ catalogHref }: { catalogHref: string }) {
+  const sourceId = WORKSPACE;
   const py = usePyodide();
   const { start, writeFile, run, restart, exportDf } = py;
 
@@ -94,6 +84,7 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
   const setFile = useCallback((f: NotebookFile) => {
     fileRef.current = f;
     setFileState(f);
+    void saveFile(f); // so a refresh can bring it back
   }, []);
 
   const [loadError, setLoadError] = useState('');
@@ -102,18 +93,21 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
   const [uploadError, setUploadError] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [tab, setTab] = useState<NotebookTab>('steps');
+  const [tab, setTab] = useState<NotebookTab>('lite');
 
-  /** Puts a file into Python and makes the load cell read it, then runs the load cell. */
+  /**
+   * Puts a file into Python and makes the load cell read it, then runs the load
+   * cell. `resume`: the file came back after a refresh, so run the saved steps too.
+   */
   const loadFile = useCallback(
-    async (f: NotebookFile) => {
+    async (f: NotebookFile, resume = false) => {
       cancel(); // stops a Run all in progress; its later cells must not run against the new df
       setFile(f);
       const code = loadCodeFor(f);
       if (cellsRef.current.length === 0) {
         const restored = restoreCells(code, loadSavedCode(sourceId));
         setCells(() => restored);
-        setRunAllHint(restored.length > 1);
+        setRunAllHint(!resume && restored.length > 1);
       } else {
         // Replace the load cell; keep later cells but mark them out of date.
         setCells((cs) => markStaleFrom([{ ...cs[0], code, status: 'idle', output: undefined }, ...cs.slice(1)], 0));
@@ -129,20 +123,28 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
         return;
       }
       if (gen !== generation.current) return;
+      if (resume) {
+        await runAll();
+        return;
+      }
       const first = cellsRef.current[0];
       if (first) await runCellById(first.id);
     },
-    [cancel, cellsRef, generation, runCellById, setCells, setFile, sourceId, writeFile],
+    [cancel, cellsRef, generation, runAll, runCellById, setCells, setFile, sourceId, writeFile],
   );
 
 
-  // On open: start Python. The visitor then uploads the file they downloaded from the provider.
+  // On open: start Python, and bring back the file (and its steps) from an earlier
+  // visit. Otherwise the visitor uploads the file they downloaded.
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current) return;
     opened.current = true;
     start();
-  }, [start]);
+    void loadSavedFile().then((saved) => {
+      if (saved && !fileRef.current) void loadFile(saved, true);
+    });
+  }, [loadFile, start]);
 
   /** After Python failed to load: start a fresh worker and load the file into it again. */
   async function retryPython() {
@@ -206,11 +208,18 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
     setCells((cs) => [...cs, cell]);
     setFocusId(cell.id);
     // A new blank cell is for typing, so show it.
-    setTab('steps');
+    setTab('code');
   }
 
   const insertAfter = runner.insertCellAndRun;
   const insertCellAndRun = useCallback((code: string) => insertAfter(code, activeId), [activeId, insertAfter]);
+  // The Lite tab has no focused cell: new steps go at the end.
+  const appendStepAndRun = useCallback((code: string) => insertAfter(code, null), [insertAfter]);
+
+  function runAllSteps() {
+    setRunAllHint(false);
+    void runAll();
+  }
 
   async function stop() {
     cancel();
@@ -261,7 +270,7 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
     try {
       const bytes = new Uint8Array(await upload.arrayBuffer());
       if (kind === 'excel') {
-        const layout = await uploadLayout(bytes, source);
+        const layout = await uploadLayout(bytes);
         f = { filename, bytes, format: layout.format, layout };
       } else {
         const format = textFormat(filename, bytes);
@@ -307,6 +316,16 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
   const stepsBadge = errorCount > 0 ? `${errorCount} ${errorCount === 1 ? 'error' : 'errors'}` : String(Math.max(cells.length - 1, 0));
   const dataBadge = dfInfo ? `${dfInfo.rows.toLocaleString()} × ${dfInfo.cols.toLocaleString()}` : undefined;
   const excelLayout = file?.layout;
+  const exportMenu = (
+    <ExportMenu
+      sourceId={file ? file.filename.replace(/\.[^.]+$/, '') : 'dataset'}
+      file={file}
+      cells={cells}
+      exportDf={exportDf}
+      disabled={!hasCells || runningAll || anyRunning}
+      disabledReason={hasCells ? 'Wait for the running cell to finish' : 'Load the data first'}
+    />
+  );
 
   return (
     <div className="nb-panel">
@@ -323,7 +342,7 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
           {loadError}
         </p>
       )}
-      {!file && <GetTheData source={source} />}
+      {!file && <GetTheData catalogHref={catalogHref} />}
       <div className="nb-file-row">
         {file && (
           <p className="nb-file">
@@ -367,43 +386,8 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
         </div>
       )}
 
-      <div className="nb-toolbar" role="toolbar" aria-label="Notebook">
-        <button
-          type="button"
-          className="nb-btn nb-btn--primary"
-          onClick={() => {
-            setRunAllHint(false);
-            void runAll();
-          }}
-          disabled={!hasCells || runningAll}
-        >
-          Run all
-        </button>
-        <button type="button" className="nb-btn" onClick={addCodeCell} disabled={!hasCells}>
-          + Code cell
-        </button>
-        <CleaningStepSlot
-          dfInfo={dfInfo}
-          insertCellAndRun={insertCellAndRun}
-          disabled={!hasCells || runningAll}
-        />
-        <ExportMenu
-          sourceId={sourceId}
-          file={file}
-          cells={cells}
-          exportDf={exportDf}
-          disabled={!hasCells || runningAll || anyRunning}
-          disabledReason={hasCells ? 'Wait for the running cell to finish' : 'Load the data first'}
-        />
-        <button type="button" className="nb-btn" onClick={() => void stop()}>
-          Stop
-        </button>
-        <button type="button" className="nb-btn" onClick={reset}>
-          Reset
-        </button>
-      </div>
       {runAllHint && (
-        <p className="nb-hint">Your saved cells are back. Click Run all to run them on the data.</p>
+        <p className="nb-hint">Your saved steps are back. Click Run all to run them on the data.</p>
       )}
 
       <NotebookTabs
@@ -411,28 +395,86 @@ export default function NotebookPanel({ sourceId, source }: { sourceId: string; 
         onChange={setTab}
         tabs={[
           {
-            id: 'steps',
-            label: 'Cleaning steps',
+            id: 'lite',
+            label: 'Lite (no code)',
             badge: hasCells ? stepsBadge : undefined,
             panel: (
-              <div className="nb-cells">
-                {cells.map((cell, i) => (
-                  <Cell
-                    key={cell.id}
-                    cell={cell}
-                    index={i}
-                    count={cells.length}
-                    isLoad={i === 0}
-                    autoFocus={cell.id === focusId}
-                    runDisabled={runningAll}
-                    onChange={(code) => changeCode(cell.id, code)}
-                    onRun={() => runCell(cell.id)}
-                    onMoveUp={() => moveCell(i, -1)}
-                    onMoveDown={() => moveCell(i, 1)}
-                    onDelete={() => deleteCell(i)}
-                    onFocus={() => setActiveId(cell.id)}
+              <LiteView
+                cells={cells}
+                filename={file?.filename}
+                dfInfo={dfInfo}
+                runningAll={runningAll}
+                addStep={
+                  <CleaningStepSlot
+                    dfInfo={dfInfo}
+                    insertCellAndRun={appendStepAndRun}
+                    disabled={!hasCells || runningAll}
                   />
-                ))}
+                }
+                exportMenu={exportMenu}
+                onRunAll={runAllSteps}
+                onMove={(i, delta) => {
+                  moveCell(i, delta);
+                  runAllSteps();
+                }}
+                onDelete={(i) => {
+                  deleteCell(i);
+                  runAllSteps();
+                }}
+                onReset={reset}
+                onShowCode={() => setTab('code')}
+              />
+            ),
+          },
+          {
+            id: 'code',
+            label: 'Code',
+            panel: (
+              <div className="nb-code">
+                <div className="nb-toolbar" role="toolbar" aria-label="Notebook">
+                  <button
+                    type="button"
+                    className="nb-btn nb-btn--primary"
+                    onClick={runAllSteps}
+                    disabled={!hasCells || runningAll}
+                  >
+                    Run all
+                  </button>
+                  <button type="button" className="nb-btn" onClick={addCodeCell} disabled={!hasCells}>
+                    + Code cell
+                  </button>
+                  <CleaningStepSlot
+                    dfInfo={dfInfo}
+                    insertCellAndRun={insertCellAndRun}
+                    disabled={!hasCells || runningAll}
+                  />
+                  {exportMenu}
+                  <button type="button" className="nb-btn" onClick={() => void stop()}>
+                    Stop
+                  </button>
+                  <button type="button" className="nb-btn" onClick={reset}>
+                    Reset
+                  </button>
+                </div>
+                <div className="nb-cells">
+                  {cells.map((cell, i) => (
+                    <Cell
+                      key={cell.id}
+                      cell={cell}
+                      index={i}
+                      count={cells.length}
+                      isLoad={i === 0}
+                      autoFocus={cell.id === focusId}
+                      runDisabled={runningAll}
+                      onChange={(code) => changeCode(cell.id, code)}
+                      onRun={() => runCell(cell.id)}
+                      onMoveUp={() => moveCell(i, -1)}
+                      onMoveDown={() => moveCell(i, 1)}
+                      onDelete={() => deleteCell(i)}
+                      onFocus={() => setActiveId(cell.id)}
+                    />
+                  ))}
+                </div>
               </div>
             ),
           },

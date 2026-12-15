@@ -22,8 +22,8 @@ export async function readLayout(bytes: Uint8Array, options: ReadOptions): Promi
  * Layout for an uploaded workbook: the curator's defaults, else auto-detect. A
  * different file just falls through to auto-detect.
  */
-export async function uploadLayout(bytes: Uint8Array, source: NotebookSource): Promise<ExcelLayout> {
-  const curator = { sheet: source.download?.sheet, headerRow: source.download?.header_row };
+export async function uploadLayout(bytes: Uint8Array, source?: NotebookSource): Promise<ExcelLayout> {
+  const curator = { sheet: source?.download?.sheet, headerRow: source?.download?.header_row };
   if (curator.sheet !== undefined || curator.headerRow !== undefined) {
     try {
       return await readLayout(bytes, { curator });
