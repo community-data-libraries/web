@@ -3,8 +3,14 @@ import Layout from '@layouts/Layout.astro';
 import { withBasePath } from '@lib/paths';
 import { GEOGRAPHY_LEVELS } from '@lib/submission/geography.mjs';
 
-// Read search params to detect Netlify Forms success redirect
-const submitted = Astro.url.searchParams.get('submitted') === 'true';
+// Where Netlify Forms sends people after a submission. Netlify shows that page only if the
+// path is a real file in the deploy: /web/submit exists only through the /web/* rewrite in
+// netlify.toml, and naming it got Netlify's own generic "Thank you!" page instead. The built
+// page is dist/submit/index.html, so in production point at /submit/. The dev server serves
+// pages under /web and has no Netlify Forms, so keep the base path there.
+const formAction = import.meta.env.PROD
+  ? '/submit/?submitted=true'
+  : withBasePath('/submit?submitted=true');
 
 // Mirrors the categories in backend/pythonscripts/tagdataset.py's TAG_RULES.
 // Subcategories are curated, human-readable labels derived from that file's
@@ -56,13 +62,12 @@ const THEME_GROUPS = [
       </div>
     </header>
 
-    <!-- Success banner (shown after Netlify redirect) -->
-    {submitted && (
-      <div class="success-banner" role="alert">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span>Submission received — thank you! We'll review your suggested dataset shortly.</span>
-      </div>
-    )}
+    <!-- Success banner. The page is static (built once, without the address), so the script
+         below shows it when Netlify Forms sends people back with ?submitted=true. -->
+    <div id="submit-success" class="success-banner" role="status" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>Submission received — thank you! We'll review your suggested dataset shortly.</span>
+    </div>
 
     <div class="submit-body">
       <!-- Submission form (Netlify Forms) -->
@@ -72,7 +77,7 @@ const THEME_GROUPS = [
         method="POST"
         data-netlify="true"
         netlify-honeypot="bot-field"
-        action={withBasePath('/submit?submitted=true')}
+        action={formAction}
         class="form-card"
         novalidate
       >
@@ -412,7 +417,7 @@ const THEME_GROUPS = [
         <div class="review-note">
           <h3>Review Process</h3>
           <p>Submissions are reviewed regularly. Accepted datasets are added to the Complete Catalog and, where relevant, the Community Library.</p>
-          <p>You'll receive a confirmation email after submitting a suggestion. We may reach out with clarifying questions.</p>
+          <p>If you leave your email, we may reach out with clarifying questions.</p>
         </div>
       </aside>
     </div>
@@ -469,6 +474,10 @@ const THEME_GROUPS = [
     color: var(--color-primary);
     font-size: var(--font-size-sm);
     font-weight: 500;
+  }
+
+  .success-banner[hidden] {
+    display: none;
   }
 
   /* ── Body layout ─────────────────────── */
@@ -906,6 +915,16 @@ const THEME_GROUPS = [
 
 <script>
   import { geographyProblem } from '@lib/submission/geography.mjs';
+
+  // Netlify Forms sends people back to ?submitted=true: confirm it, then drop the flag from
+  // the address so a refresh or a shared link doesn't show the banner again.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('submitted') === 'true') {
+    document.getElementById('submit-success')?.removeAttribute('hidden');
+    params.delete('submitted');
+    const query = params.toString();
+    history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
+  }
 
   // The form is novalidate (for its own styling), so check it here before Netlify Forms gets it.
   const form = document.getElementById('submit-form') as HTMLFormElement | null;
