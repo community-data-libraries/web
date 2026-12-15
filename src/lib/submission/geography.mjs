@@ -4,7 +4,7 @@
  * Community Data Libraries collects local data: a dataset must be broken down to
  * the state level or smaller (web#42). The form asks for the smallest geographic
  * unit in the data and explains, rather than silently dropping, why national-only
- * data can't be listed. The submission-notify function uses the same rule to flag
+ * data can't be listed. The submission-created function uses the same rule to flag
  * submissions for review, since a bot can skip the form's script.
  */
 

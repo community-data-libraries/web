@@ -1,9 +1,10 @@
 /**
- * Netlify Function: submission-notify
+ * Netlify Function: submission-created
  *
- * Triggered automatically by Netlify when a form submission named
- * "resource-submission" is received (via the netlify:submission-created
- * event hook configured in netlify.toml).
+ * Triggered automatically by Netlify whenever a Netlify Forms submission is
+ * verified. Netlify finds event-triggered functions by file name, so this file
+ * must stay named "submission-created". The only form on the site is
+ * "resource-submission".
  *
  * What it does:
  * 1. Receives the form payload from Netlify Forms.

@@ -13,8 +13,9 @@
   SECRETS_SCAN_OMIT_KEYS = "GITHUB_REPO,SITE_ORIGIN,PUBLIC_MAIN_SITE_URL,PUBLIC_LIBRARY_DOMAIN"
 
 # ── Form submission webhook ──────────────────────────────────────────────────
-# Triggers the submission-notify function whenever a new form submission
-# arrives from the "resource-submission" Netlify Form.
+# Netlify runs netlify/functions/submission-created.cjs whenever a submission
+# arrives from the "resource-submission" Netlify Form. The file name is what
+# makes Netlify trigger it, so it needs no config here.
 [[plugins]]
   package = "@netlify/plugin-functions-install-core"
 
