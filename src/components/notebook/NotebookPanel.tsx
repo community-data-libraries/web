@@ -358,11 +358,10 @@ export default function NotebookPanel({ catalogHref }: { catalogHref: string }) 
           {loadError}
         </p>
       )}
-      {!file && (
-        <Step n={1} title="Find the data you want to use.">
-          <GetTheData catalogHref={catalogHref} />
-        </Step>
-      )}
+      {/* Always shown, even after a file is loaded, so the steps read 1, 2, 3 */}
+      <Step n={1} title="Find the data you want to use.">
+        <GetTheData catalogHref={catalogHref} />
+      </Step>
       <Step n={2} title="Upload your data file here.">
         <div className="nb-file-row">
           {file && (
