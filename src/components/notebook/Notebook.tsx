@@ -1,6 +1,6 @@
 // The Data Cleaning Tool page (Data Resources → Data Cleaning Tool). This
 // file stays light: the notebook itself (CodeMirror, Pyodide worker, SheetJS) is a
-// separate chunk that is only downloaded when the visitor clicks "Open the tool",
+// separate chunk that is only downloaded when the visitor clicks "Launch the tool",
 // or straight away when there is saved work to pick up again.
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { loadFile as loadSavedFile } from './notebookPersist';
@@ -41,10 +41,8 @@ export default function Notebook({ catalogHref }: { catalogHref: string }) {
   }, []);
 
   return (
-    <section className="cdl-notebook panel-card" aria-labelledby="cdl-notebook-title">
-      <h2 className="section-title" id="cdl-notebook-title">
-        Clean a dataset
-      </h2>
+    // Named with aria-label: the "I have my dataset downloaded and ready!" heading goes away once the tool is launched.
+    <section className="cdl-notebook panel-card" aria-label="Data cleaning tool">
       {open ? (
         <NotebookErrorBoundary>
           <Suspense fallback={<p className="nb-status">Loading the Data Cleaning Tool…</p>}>
@@ -53,10 +51,11 @@ export default function Notebook({ catalogHref }: { catalogHref: string }) {
         </NotebookErrorBoundary>
       ) : (
         <div className="nb-intro">
-          <p>Write and run Python (pandas) right here. The first time takes a few seconds to load.</p>
-          <button type="button" className="btn-download" onClick={() => setOpen(true)}>
-            Open the tool
+          <h2 className="nb-ready-title">I have my dataset downloaded and ready!</h2>
+          <button type="button" className="btn-download nb-launch" onClick={() => setOpen(true)}>
+            Launch the tool
           </button>
+          <p>The first launch might take a few extra seconds to load.</p>
         </div>
       )}
     </section>

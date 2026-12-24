@@ -1,5 +1,5 @@
-// The notebook itself, loaded lazily by Notebook.tsx when "Open the tool" is clicked.
-import { useCallback, useEffect, useRef, useState } from 'react';
+// The notebook itself, loaded lazily by Notebook.tsx when "Launch the tool" is clicked.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ExcelLayout } from '@lib/api/backend';
 import { clearSaved, loadSavedCode, markStaleFrom, newCell, restoreCells, saveCode } from './notebookStore';
 import {
@@ -48,6 +48,26 @@ function CleaningStepSlot({ dfInfo, insertCellAndRun, disabled }: CleaningSlotPr
 /** Saved cell code lives under this key: the page has one notebook workspace. */
 const WORKSPACE = 'workspace';
 
+/** One numbered step: a light-yellow block with a big number, then the step's heading and content. */
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <div className="nb-stage">
+      <div className="nb-stage-num">
+        <span className="nb-visually-hidden">Step </span>
+        {n}
+        {/* Decorative label; screen readers already hear "Step n" above */}
+        <span className="nb-stage-label" aria-hidden="true">
+          Step
+        </span>
+      </div>
+      <div className="nb-stage-body">
+        <h2 className="nb-stage-title">{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /**
  * The notebook never fetches datasets itself: visitors download a file from the
  * Data Catalog (the original provider, under its terms of use) and upload it here.
@@ -55,13 +75,9 @@ const WORKSPACE = 'workspace';
 function GetTheData({ catalogHref }: { catalogHref: string }) {
   return (
     <div className="nb-get-data">
-      <p className="nb-get-data-title">To start, get a copy of the data:</p>
-      <ol>
-        <li>
-          Please go to the <a href={catalogHref}>Data Catalog</a> to download a dataset.
-        </li>
-        <li>Upload the file you downloaded below.</li>
-      </ol>
+      <p>
+        Please go to the <a href={catalogHref}>Data Catalog</a> to download a dataset.
+      </p>
     </div>
   );
 }
@@ -342,145 +358,157 @@ export default function NotebookPanel({ catalogHref }: { catalogHref: string }) 
           {loadError}
         </p>
       )}
-      {!file && <GetTheData catalogHref={catalogHref} />}
-      <div className="nb-file-row">
-        {file && (
-          <p className="nb-file">
-            File: <code>{file.filename}</code>
-          </p>
-        )}
-        <UploadZone
-          // Until a file is loaded, uploading is the only way in, so keep the drop area open.
-          expanded={!file || uploadOpen}
-          hasFile={Boolean(file)}
-          onToggle={() => setUploadOpen((o) => !o)}
-          onFile={(f) => void onUpload(f)}
-          error={uploadError}
-        />
-      </div>
-      {excelLayout && (
-        <div className="nb-excel-controls">
-          <label className="nb-field">
-            <span>Sheet</span>
-            <select value={excelLayout.sheet} onChange={(e) => void changeUploadLayout(e.target.value)}>
-              {excelLayout.sheets.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="nb-field">
-            <span>Header row</span>
-            <select
-              value={String(excelLayout.headerRow)}
-              onChange={(e) => void changeUploadLayout(excelLayout.sheet, Number(e.target.value))}
-            >
-              {Array.from({ length: Math.max(20, excelLayout.headerRow) }, (_, i) => (
-                <option key={i} value={String(i + 1)}>
-                  {i + 1}
-                </option>
-              ))}
-            </select>
-          </label>
+      {!file && (
+        <Step n={1} title="Find the data you want to use.">
+          <GetTheData catalogHref={catalogHref} />
+        </Step>
+      )}
+      <Step n={2} title="Upload your data file here.">
+        <div className="nb-file-row">
+          {file && (
+            <p className="nb-file">
+              File: <code>{file.filename}</code>
+            </p>
+          )}
+          <UploadZone
+            // Until a file is loaded, uploading is the only way in, so keep the drop area open.
+            expanded={!file || uploadOpen}
+            hasFile={Boolean(file)}
+            onToggle={() => setUploadOpen((o) => !o)}
+            onFile={(f) => void onUpload(f)}
+            error={uploadError}
+          />
         </div>
-      )}
+        {excelLayout && (
+          <div className="nb-excel-controls">
+            <label className="nb-field">
+              <span>Sheet</span>
+              <select value={excelLayout.sheet} onChange={(e) => void changeUploadLayout(e.target.value)}>
+                {excelLayout.sheets.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="nb-field">
+              <span>Header row</span>
+              <select
+                value={String(excelLayout.headerRow)}
+                onChange={(e) => void changeUploadLayout(excelLayout.sheet, Number(e.target.value))}
+              >
+                {Array.from({ length: Math.max(20, excelLayout.headerRow) }, (_, i) => (
+                  <option key={i} value={String(i + 1)}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+      </Step>
 
-      {runAllHint && (
-        <p className="nb-hint">Your saved steps are back. Click Run all to run them on the data.</p>
-      )}
+      <Step n={3} title="Optimize your dataset!">
+        {/* Until a file is loaded (no cells yet), say how to get started */}
+        {!hasCells && (
+          <p className="nb-stage-intro">Upload the file above to start. Then add cleaning steps from the menu.</p>
+        )}
+        {runAllHint && (
+          <p className="nb-hint">Your saved steps are back. Click Run all to run them on the data.</p>
+        )}
 
-      <NotebookTabs
-        active={tab}
-        onChange={setTab}
-        tabs={[
-          {
-            id: 'lite',
-            label: 'Lite (no code)',
-            badge: hasCells ? stepsBadge : undefined,
-            panel: (
-              <LiteView
-                cells={cells}
-                filename={file?.filename}
-                dfInfo={dfInfo}
-                runningAll={runningAll}
-                addStep={
-                  <CleaningStepSlot
-                    dfInfo={dfInfo}
-                    insertCellAndRun={appendStepAndRun}
-                    disabled={!hasCells || runningAll}
-                  />
-                }
-                exportMenu={exportMenu}
-                onRunAll={runAllSteps}
-                onMove={(i, delta) => {
-                  moveCell(i, delta);
-                  runAllSteps();
-                }}
-                onDelete={(i) => {
-                  deleteCell(i);
-                  runAllSteps();
-                }}
-                onReset={reset}
-                onShowCode={() => setTab('code')}
-              />
-            ),
-          },
-          {
-            id: 'code',
-            label: 'Code',
-            panel: (
-              <div className="nb-code">
-                <div className="nb-toolbar" role="toolbar" aria-label="Notebook">
-                  <button
-                    type="button"
-                    className="nb-btn nb-btn--primary"
-                    onClick={runAllSteps}
-                    disabled={!hasCells || runningAll}
-                  >
-                    Run all
-                  </button>
-                  <button type="button" className="nb-btn" onClick={addCodeCell} disabled={!hasCells}>
-                    + Code cell
-                  </button>
-                  <CleaningStepSlot
-                    dfInfo={dfInfo}
-                    insertCellAndRun={insertCellAndRun}
-                    disabled={!hasCells || runningAll}
-                  />
-                  {exportMenu}
-                  <button type="button" className="nb-btn" onClick={() => void stop()}>
-                    Stop
-                  </button>
-                  <button type="button" className="nb-btn" onClick={reset}>
-                    Reset
-                  </button>
-                </div>
-                <div className="nb-cells">
-                  {cells.map((cell, i) => (
-                    <Cell
-                      key={cell.id}
-                      cell={cell}
-                      index={i}
-                      count={cells.length}
-                      isLoad={i === 0}
-                      autoFocus={cell.id === focusId}
-                      runDisabled={runningAll}
-                      onChange={(code) => changeCode(cell.id, code)}
-                      onRun={() => runCell(cell.id)}
-                      onMoveUp={() => moveCell(i, -1)}
-                      onMoveDown={() => moveCell(i, 1)}
-                      onDelete={() => deleteCell(i)}
-                      onFocus={() => setActiveId(cell.id)}
+        <NotebookTabs
+          active={tab}
+          onChange={setTab}
+          tabs={[
+            {
+              id: 'lite',
+              label: 'Lite (no code)',
+              badge: hasCells ? stepsBadge : undefined,
+              panel: (
+                <LiteView
+                  cells={cells}
+                  filename={file?.filename}
+                  dfInfo={dfInfo}
+                  runningAll={runningAll}
+                  addStep={
+                    <CleaningStepSlot
+                      dfInfo={dfInfo}
+                      insertCellAndRun={appendStepAndRun}
+                      disabled={!hasCells || runningAll}
                     />
-                  ))}
+                  }
+                  exportMenu={exportMenu}
+                  onRunAll={runAllSteps}
+                  onMove={(i, delta) => {
+                    moveCell(i, delta);
+                    runAllSteps();
+                  }}
+                  onDelete={(i) => {
+                    deleteCell(i);
+                    runAllSteps();
+                  }}
+                  onReset={reset}
+                  onShowCode={() => setTab('code')}
+                />
+              ),
+            },
+            {
+              id: 'code',
+              label: 'Code',
+              panel: (
+                <div className="nb-code">
+                  <div className="nb-toolbar" role="toolbar" aria-label="Notebook">
+                    <button
+                      type="button"
+                      className="nb-btn nb-btn--primary"
+                      onClick={runAllSteps}
+                      disabled={!hasCells || runningAll}
+                    >
+                      Run all
+                    </button>
+                    <button type="button" className="nb-btn" onClick={addCodeCell} disabled={!hasCells}>
+                      + Code cell
+                    </button>
+                    <CleaningStepSlot
+                      dfInfo={dfInfo}
+                      insertCellAndRun={insertCellAndRun}
+                      disabled={!hasCells || runningAll}
+                    />
+                    {exportMenu}
+                    <button type="button" className="nb-btn" onClick={() => void stop()}>
+                      Stop
+                    </button>
+                    <button type="button" className="nb-btn" onClick={reset}>
+                      Reset
+                    </button>
+                  </div>
+                  <div className="nb-cells">
+                    {cells.map((cell, i) => (
+                      <Cell
+                        key={cell.id}
+                        cell={cell}
+                        index={i}
+                        count={cells.length}
+                        isLoad={i === 0}
+                        autoFocus={cell.id === focusId}
+                        runDisabled={runningAll}
+                        onChange={(code) => changeCode(cell.id, code)}
+                        onRun={() => runCell(cell.id)}
+                        onMoveUp={() => moveCell(i, -1)}
+                        onMoveDown={() => moveCell(i, 1)}
+                        onDelete={() => deleteCell(i)}
+                        onFocus={() => setActiveId(cell.id)}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ),
-          },
-          { id: 'data', label: 'Data preview', badge: dataBadge, panel: <DataView info={dfInfo} /> },
-        ]}
-      />
+              ),
+            },
+            { id: 'data', label: 'Data preview', badge: dataBadge, panel: <DataView info={dfInfo} /> },
+          ]}
+        />
+      </Step>
     </div>
   );
 }

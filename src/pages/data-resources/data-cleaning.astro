@@ -10,7 +10,7 @@ import Notebook from '@components/notebook/Notebook';
 
 <Layout
   title="Data Cleaning Tool"
-  description="Clean a catalog dataset with Python (pandas) right in your browser, then export the result or a Jupyter notebook."
+  description="Use our tool to optimize a dataset for a particular software, classroom, or community analysis."
 >
   <!-- Page header: full-width dark green band, as on the submit page.
        The tool's card below is pulled up so it overlaps the band's bottom edge. -->
@@ -18,9 +18,9 @@ import Notebook from '@components/notebook/Notebook';
     <header class="page-header">
       <h1>Data Cleaning Tool</h1>
       <p class="intro">
-        Download a dataset from the <a href={withBasePath('/complete-catalog')}>Data Catalog</a> and upload it here.
-        Then clean it step by step, all in your browser, and export the cleaned data or a Jupyter notebook. Your
-        work is saved in this browser, so it&rsquo;s still here if you refresh the page.
+        Use our tool to optimize a dataset for a particular software, classroom, or community analysis. After
+        downloading a dataset from our <a href={withBasePath('/complete-catalog')}>Data Catalog</a>, use the tool
+        below to resize the data, drop rows, drop columns, filter rows, or randomly sample data.
       </p>
     </header>
   </section>
@@ -128,15 +128,6 @@ import Notebook from '@components/notebook/Notebook';
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
-    }
-
-    .data-cleaning-shell :global(.section-title) {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: var(--font-size-lg);
-      font-weight: 700;
-      color: var(--color-text);
-      letter-spacing: -0.01em;
     }
 
     .data-cleaning-shell :global(.btn-download) {
