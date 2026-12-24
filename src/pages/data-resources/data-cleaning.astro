@@ -3,74 +3,123 @@ import Layout from '@layouts/Layout.astro';
 import { withBasePath } from '@lib/paths';
 import Notebook from '@components/notebook/Notebook';
 
-// The in-browser data cleaning notebook, on its own page under Data Resources.
+// The in-browser Data Cleaning Tool, on its own page under Data Resources.
 // Visitors upload a file they downloaded from the catalog; their work is saved in
 // the browser so a refresh picks up where they left off.
 ---
 
 <Layout
-  title="Data Cleaning Notebook"
+  title="Data Cleaning Tool"
   description="Clean a catalog dataset with Python (pandas) right in your browser, then export the result or a Jupyter notebook."
 >
-  <section class="data-cleaning-shell">
-    <nav aria-label="Breadcrumb">
-      <a href={withBasePath('/data-resources')} class="back-link">← Data Resources</a>
-    </nav>
-
+  <!-- Page header: full-width dark green band, as on the submit page.
+       The tool's card below is pulled up so it overlaps the band's bottom edge. -->
+  <section class="page-band">
     <header class="page-header">
-      <p class="eyebrow">Data Resources</p>
-      <h1>Data Cleaning Notebook</h1>
+      <h1>Data Cleaning Tool</h1>
       <p class="intro">
         Download a dataset from the <a href={withBasePath('/complete-catalog')}>Data Catalog</a> and upload it here.
         Then clean it step by step, all in your browser, and export the cleaned data or a Jupyter notebook. Your
         work is saved in this browser, so it&rsquo;s still here if you refresh the page.
       </p>
     </header>
+  </section>
 
+  <section class="data-cleaning-shell">
     <Notebook client:only="react" catalogHref={withBasePath('/complete-catalog')} />
   </section>
 
   <style>
+    /* The catalog page's light grey-green background, on this page only.
+       "html" raises specificity above the layout's own body rule. */
+    :global(html body) {
+      background-color: #F2F7F5;
+    }
+
+    /* Layout.astro gives <main> 2rem of top padding; remove it so the band meets the nav bar */
+    :global(body main) {
+      padding-top: 0;
+    }
+
+    /* ── Header band ── */
+    .page-band {
+      background: #005B56;
+      /* Full-bleed, even inside the centered <main> */
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      /* Extra room at the bottom for the card that overlaps it */
+      padding: var(--space-12) 0 calc(var(--space-8) + var(--space-12));
+    }
+
+    /* Matches <main>'s content box so the heading lines up with the tool's card below */
+    .page-band .page-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-6);
+    }
+
     .data-cleaning-shell {
+      /* White cards on the grey background, as on the catalog page */
+      --color-surface: #FFFFFF;
+      --color-surface-raised: #FFFFFF;
+      /* Straighter corners, matching the catalog and submit pages */
+      --radius-lg: 4px;
+      --radius-md: 3px;
+      /* The tool's accents (buttons, tabs, focus rings, highlights) all use the
+         "secondary" colours. Make them the dark green instead of yellow, on this page only. */
+      --color-secondary: #005B56;
+      --color-secondary-light: #024A45; /* hover: a touch darker */
+      --color-secondary-glow: rgba(0, 91, 86, 0.08);
       display: grid;
       gap: var(--space-6);
       max-width: 1180px;
       margin: 0 auto;
-      padding: var(--space-4) 0 var(--space-12);
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-1);
-      white-space: nowrap;
+      padding: 0 0 var(--space-12);
     }
 
     .page-header {
       display: grid;
       gap: var(--space-3);
-      max-width: 70ch;
-    }
-
-    .eyebrow {
-      margin: 0;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
-      color: var(--color-secondary);
     }
 
     .page-header h1 {
       margin: 0;
       font-size: clamp(2.25rem, 4vw, 3.5rem);
+      color: #FFFFFF;
     }
 
     .intro {
       margin: 0;
       max-width: 62ch;
-      color: var(--color-text-muted);
+      color: rgba(255, 255, 255, 0.88);
       font-size: var(--font-size-lg);
+    }
+
+    /* Light teal link on the dark green, like the nav icons */
+    .intro a {
+      color: #7CD3C4;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .intro a:hover {
+      color: #FFFFFF;
+    }
+
+    /* The tool's card rides up over the band's bottom edge */
+    .data-cleaning-shell :global(.cdl-notebook.panel-card) {
+      position: relative;
+      margin-top: calc(-1 * var(--space-12));
+      box-shadow: 0 8px 24px rgba(0, 40, 38, 0.12);
+    }
+
+    @media (max-width: 640px) {
+      .page-band {
+        padding: var(--space-8) 0 calc(var(--space-8) + var(--space-8));
+      }
+      .data-cleaning-shell :global(.cdl-notebook.panel-card) {
+        margin-top: calc(-1 * var(--space-8));
+      }
     }
 
     /* Shared classes the notebook island uses (notebook.css relies on these). */

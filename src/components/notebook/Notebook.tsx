@@ -1,6 +1,6 @@
-// The Data Cleaning Notebook page (Data Resources → Data Cleaning Notebook). This
+// The Data Cleaning Tool page (Data Resources → Data Cleaning Tool). This
 // file stays light: the notebook itself (CodeMirror, Pyodide worker, SheetJS) is a
-// separate chunk that is only downloaded when the visitor clicks "Open notebook",
+// separate chunk that is only downloaded when the visitor clicks "Open the tool",
 // or straight away when there is saved work to pick up again.
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { loadFile as loadSavedFile } from './notebookPersist';
@@ -18,7 +18,7 @@ class NotebookErrorBoundary extends Component<{ children: ReactNode }, { failed:
     if (this.state.failed) {
       return (
         <p className="nb-error-text" role="alert">
-          Couldn&apos;t load the notebook. Reload the page.
+          Couldn&apos;t load the Data Cleaning Tool. Reload the page.
         </p>
       );
     }
@@ -47,7 +47,7 @@ export default function Notebook({ catalogHref }: { catalogHref: string }) {
       </h2>
       {open ? (
         <NotebookErrorBoundary>
-          <Suspense fallback={<p className="nb-status">Loading notebook…</p>}>
+          <Suspense fallback={<p className="nb-status">Loading the Data Cleaning Tool…</p>}>
             <NotebookPanel catalogHref={catalogHref} />
           </Suspense>
         </NotebookErrorBoundary>
@@ -55,7 +55,7 @@ export default function Notebook({ catalogHref }: { catalogHref: string }) {
         <div className="nb-intro">
           <p>Write and run Python (pandas) right here. The first time takes a few seconds to load.</p>
           <button type="button" className="btn-download" onClick={() => setOpen(true)}>
-            Open notebook
+            Open the tool
           </button>
         </div>
       )}

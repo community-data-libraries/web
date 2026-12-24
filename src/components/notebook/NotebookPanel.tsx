@@ -1,4 +1,4 @@
-// The notebook itself, loaded lazily by Notebook.tsx when "Open notebook" is clicked.
+// The notebook itself, loaded lazily by Notebook.tsx when "Open the tool" is clicked.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExcelLayout } from '@lib/api/backend';
 import { clearSaved, loadSavedCode, markStaleFrom, newCell, restoreCells, saveCode } from './notebookStore';
