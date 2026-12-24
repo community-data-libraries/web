@@ -1,5 +1,5 @@
 /* In-browser data cleaning notebook. Everything is scoped under .cdl-notebook.
-   Uses the site's design tokens from Layout.astro. .section-title, .btn-download and
+   Uses the site's design tokens from Layout.astro. .btn-download and
    .panel-card come from data-resources/data-cleaning.astro (exposed to this island there). */
 
 .cdl-notebook {
@@ -13,13 +13,83 @@
   margin: 0;
 }
 
+/* Before the tool is launched: big heading, the Launch button, then a small note,
+   all centred in the card */
 .cdl-notebook .nb-intro {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
+  text-align: center;
+  gap: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+.cdl-notebook .nb-intro p {
+  margin: 0;
+}
+
+/* The Launch button: big enough to be part of the decoration, in the nav-icon
+   light teal with navy text. Higher specificity than the shared .btn-download. */
+.cdl-notebook .nb-intro .nb-launch {
+  background: #7CD3C4;
+  border-color: #7CD3C4;
+  color: #23354B;
+  padding: 1.1rem 2.5rem;
+  font-size: var(--font-size-2xl);
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 18px rgba(0, 40, 38, 0.22);
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.cdl-notebook .nb-intro .nb-launch:hover {
+  background: #5FBFAE;
+  border-color: #5FBFAE;
+  color: #23354B;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 40, 38, 0.28);
+}
+
+@media (max-width: 640px) {
+  .cdl-notebook .nb-intro .nb-launch {
+    width: 100%;
+    justify-content: center;
+    padding: 1rem 1.5rem;
+    font-size: var(--font-size-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdl-notebook .nb-intro .nb-launch {
+    transition: none;
+  }
+}
+
+/* Big navy heading in Barlow Semi Condensed with a straight gold underline. Deliberately different from the light-teal Launch button below it. */
+.cdl-notebook .nb-ready-title {
+  position: relative;
+  isolation: isolate; /* keeps the underline (z-index: -1) behind the text but inside the card */
+  margin: 0 0 var(--space-4); /* extra room between the underline and the Launch button */
+  padding: 0.2em 0.6em;
+  font-family: var(--font-tag);
+  font-size: clamp(var(--font-size-2xl), 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  letter-spacing: 0.01em;
+  color: #23354B;
+}
+
+/* Underline: a plain, straight gold line under the words */
+.cdl-notebook .nb-ready-title::before {
+  content: '';
+  position: absolute;
+  left: 0.6em;
+  right: 0.6em;
+  bottom: 0;
+  height: 4px;
+  z-index: -1;
+  background: rgba(212, 160, 23, 0.4);
+  pointer-events: none;
 }
 
 .cdl-notebook .nb-panel,
@@ -149,6 +219,34 @@
 
 .cdl-notebook .nb-dropzone input[type='file'] {
   max-width: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* The site's global reset strips the file picker's button down to plain text.
+   Give it back the familiar grey system button so it reads as "click to browse". */
+.cdl-notebook .nb-dropzone input[type='file']::file-selector-button {
+  margin-right: var(--space-3);
+  padding: 0.3em 0.9em;
+  border: 1px solid #A9A9A9;
+  border-radius: 4px;
+  background: linear-gradient(#FDFDFD, #E6E6E6);
+  color: #1A1A1A;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.cdl-notebook .nb-dropzone input[type='file']::file-selector-button:hover {
+  background: linear-gradient(#F4F4F4, #DADADA);
+  border-color: #8F8F8F;
+}
+
+.cdl-notebook .nb-dropzone input[type='file']::file-selector-button:active {
+  background: #D4D4D4;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .cdl-notebook .nb-field {
@@ -527,10 +625,12 @@
   min-width: 0;
 }
 
+/* Filled tabs in the nav-icon light teal (#7CD3C4): the selected tab is solid,
+   the others a pale tint, sitting on a teal line. */
 .cdl-notebook .nb-tablist {
   display: flex;
   gap: var(--space-1);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 3px solid #7CD3C4;
   margin-bottom: var(--space-4);
   overflow-x: auto;
 }
@@ -539,12 +639,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  background: none;
-  color: var(--color-text-muted);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: rgba(124, 211, 196, 0.22);
+  color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -553,12 +652,13 @@
 }
 
 .cdl-notebook .nb-tab:hover {
-  color: var(--color-text);
+  background: rgba(124, 211, 196, 0.45);
 }
 
-.cdl-notebook .nb-tab--active {
-  color: var(--color-secondary);
-  border-bottom-color: var(--color-secondary);
+.cdl-notebook .nb-tab--active,
+.cdl-notebook .nb-tab--active:hover {
+  background: #7CD3C4;
+  color: #1A1A1A;
 }
 
 .cdl-notebook .nb-tab:focus-visible {
@@ -569,7 +669,7 @@
 .cdl-notebook .nb-tab-badge {
   padding: 0 var(--space-2);
   border-radius: 999px;
-  background: var(--color-surface-raised);
+  background: #FFFFFF;
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -577,28 +677,88 @@
 }
 
 .cdl-notebook .nb-tab--active .nb-tab-badge {
-  border-color: var(--color-secondary);
-  color: var(--color-secondary);
+  border-color: #FFFFFF;
+  color: #1A1A1A;
+}
+
+/* Numbered stages (1 get the data, 2 upload, 3 clean): a light-yellow column on the
+   left with a big navy number, the stage's tool area on the right. Named "stage" because
+   .nb-step is already the cleaning-step list in the Lite tab. */
+.cdl-notebook .nb-stage {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.cdl-notebook .nb-stage-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3) 0 var(--space-4);
+  background: rgba(212, 160, 23, 0.18); /* the homepage's light gold */
+  border-radius: var(--radius-md);
+  font-family: var(--font-tag);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #23354B;
+}
+
+/* "STEP" under the number: small, spaced capitals in a faint navy so it barely shows */
+.cdl-notebook .nb-stage-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(35, 53, 75, 0.3);
+}
+
+/* Step headings: the same heavy navy Barlow Semi Condensed as the
+   "I have my dataset downloaded and ready!" heading, a size smaller */
+.cdl-notebook .nb-stage-title {
+  margin: 0;
+  font-family: var(--font-tag);
+  font-size: clamp(var(--font-size-xl), 2.2vw, var(--font-size-3xl));
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  letter-spacing: 0.01em;
+  color: #23354B;
+}
+
+.cdl-notebook .nb-stage-body {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .cdl-notebook .nb-stage {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .cdl-notebook .nb-stage-num {
+    font-size: 2rem;
+    padding: var(--space-2) 0 var(--space-3);
+  }
 }
 
 /* "Get the data" guide shown until the visitor uploads the file they downloaded */
-.cdl-notebook .nb-get-data {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  font-size: var(--font-size-sm);
+/* The first line under each step heading ("Please go to…", "Choose the CSV…",
+   "Upload the file above…"): body size, so it reads as the step's instruction */
+.cdl-notebook .nb-get-data,
+.cdl-notebook .nb-dropzone > label,
+.cdl-notebook .nb-stage-intro {
+  margin: 0;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
 }
 
-.cdl-notebook .nb-get-data-title {
-  font-weight: 600;
-}
-
-.cdl-notebook .nb-get-data ol {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-6);
-  display: grid;
-  gap: var(--space-1);
+.cdl-notebook .nb-get-data p {
+  margin: 0;
 }
 
 .cdl-notebook .nb-get-data a {

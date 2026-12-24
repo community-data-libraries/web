@@ -60,7 +60,7 @@ const librarianLoginHref = withBasePath('/librarian/login/');
     <!-- Doto: dot-matrix font (round-dot ROND axis) for the nav "Community Data Libraries" name -->
     <link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&display=swap" rel="stylesheet">
     <!-- Barlow Semi Condensed: clean, narrow sans for tags/chips site-wide -->
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
 
     <title>{siteTitle}</title>
     <script is:inline define:vars={{ librarianLoginHref }}>
@@ -196,6 +196,9 @@ const librarianLoginHref = withBasePath('/librarian/login/');
     --font-size-2xl: 1.5rem;
     --font-size-3xl: 1.875rem;
     --font-size-4xl: 2.25rem;
+    /* Page titles (h1) site-wide, sized like "Submit a Dataset": 24px on phones,
+       growing with the window to 36px on wide screens */
+    --font-size-page-title: clamp(var(--font-size-2xl), 2.5vw, var(--font-size-4xl));
 
     --line-height-tight: 1.2;
     --line-height-normal: 1.6;
@@ -284,7 +287,7 @@ const librarianLoginHref = withBasePath('/librarian/login/');
     color: var(--color-text);
   }
 
-  h1 { font-size: var(--font-size-4xl); font-weight: 900; }
+  h1 { font-size: var(--font-size-page-title); font-weight: 900; }
   h2 { font-size: var(--font-size-3xl); }
   h3 { font-size: var(--font-size-2xl); }
   h4 { font-size: var(--font-size-xl); }
@@ -319,7 +322,6 @@ const librarianLoginHref = withBasePath('/librarian/login/');
   }
 
   @media (max-width: 768px) {
-    h1 { font-size: var(--font-size-3xl); }
     h2 { font-size: var(--font-size-2xl); }
     h3 { font-size: var(--font-size-xl); }
   }

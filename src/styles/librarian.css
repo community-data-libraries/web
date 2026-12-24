@@ -22,7 +22,7 @@
 
 .portal .page-header h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: var(--font-size-page-title);
 }
 
 .portal .intro {

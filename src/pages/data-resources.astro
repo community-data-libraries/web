@@ -26,9 +26,9 @@ import { withBasePath } from '@lib/paths';
 
       <article class="resource-card" id="data-cleaning">
         <div class="card-icon">02</div>
-        <h2>Data Cleaning Notebook</h2>
+        <h2>Data Cleaning Tool</h2>
         <p>Clean a catalog dataset with Python (pandas) in your browser, then export the result or a Jupyter notebook.</p>
-        <a href={withBasePath('/data-resources/data-cleaning')} class="button">Open the notebook</a>
+        <a href={withBasePath('/data-resources/data-cleaning')} class="button">Open the tool</a>
       </article>
 
       <article class="resource-card" id="lesson-plans">
@@ -70,7 +70,7 @@ import { withBasePath } from '@lib/paths';
 
     .page-header h1 {
       margin: 0;
-      font-size: clamp(2.25rem, 4vw, 3.5rem);
+      font-size: var(--font-size-page-title);
     }
 
     .intro {

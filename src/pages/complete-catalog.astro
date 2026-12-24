@@ -303,11 +303,7 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
     <section class="catalog-hero">
       <div class="catalog-inner">
         <header class="content-header">
-          <h1>Complete Catalog</h1>
-          <p id="audience-label-text">
-            Showing <strong>Complete Catalog</strong> view.
-            All datasets are located here. Adjust filters on the left to locate a specific resource.
-          </p>
+          <h1>Complete Data Catalog</h1>
         </header>
 
         <form class="search-form" id="catalog-search-form" role="search">
@@ -688,20 +684,8 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
     });
 
     // ── Audience switching (client-side, static-build compatible) ─────
-    const audienceLabelEl = document.getElementById('audience-label-text');
     const resourceCountEl = document.getElementById('resource-count');
     const hiddenAudienceInput = document.getElementById('hidden-audience') as HTMLInputElement | null;
-
-    const audienceDescriptions: Record<string, string> = {
-      teacher: 'Teacher view — pedagogical tags are available in this view.',
-      student: 'Student view — sensitive datasets are excluded.',
-      community: 'Complete catalog showing all datasets. Adjust filters on the left to locate a specific resource.',
-    };
-    const audienceDisplayNames: Record<string, string> = {
-      teacher: 'Teacher',
-      student: 'Student',
-      community: 'Community Member',
-    };
 
     function applyAudience(audience: string) {
       if (!section) return;
@@ -718,13 +702,6 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
       document.querySelectorAll<HTMLElement>('.audience-switch [data-audience]').forEach((link) => {
         link.classList.toggle('active', link.dataset.audience === audience);
       });
-
-      // Update audience label paragraph
-      // if (audienceLabelEl) {
-      //   const name = audienceDisplayNames[audience] ?? 'Community Member';
-      //   const desc = audienceDescriptions[audience] ?? '';
-      //   audienceLabelEl.innerHTML = `Showing <strong>${name}</strong> view. ${desc}`;
-      // }
 
       // Update hidden form input so form submissions preserve the audience
       if (hiddenAudienceInput) hiddenAudienceInput.value = audience;
@@ -1161,7 +1138,7 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
       padding: 0 var(--space-6);
       border: 0;
       border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      background: #D4A017;
+      background: #7CD3C4; /* nav-icon light teal */
       color: #1A1A1A;
       font-family: var(--font-sans);
       font-size: var(--font-size-base);
@@ -1173,7 +1150,7 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
     }
 
     .search-btn:hover {
-      background: #B98A0F;
+      background: #5FBFAE;
       color: #1A1A1A;
       box-shadow: none;
       transform: none;
@@ -1498,16 +1475,8 @@ function getPreviewHref(resource: (typeof resources)[number]): string {
 
     .content-header h1 {
       margin-bottom: var(--space-2);
-      font-size: clamp(var(--font-size-2xl), 2.5vw, var(--font-size-4xl));
+      font-size: var(--font-size-page-title);
       color: #FFFFFF;
-    }
-
-    .content-header p {
-      margin: 0;
-      color: #FFFFFF;
-      max-width: 65ch;
-      line-height: var(--line-height-relaxed);
-      font-size: var(--font-size-sm);
     }
 
     /* ── View guide cards ────────────── */

@@ -44,31 +44,28 @@ const THEME_GROUPS = [
   title="Submit a Dataset"
   description="Suggest an Open Dataset for the Community Data Libraries catalog."
 >
-  <section class="submit-shell">
-
-    <!-- Page header -->
-    <header class="submit-header">
-      <div class="header-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      </div>
-      <div>
+  <!-- Page header: full-width dark green band (a lighter cousin of the catalog hero).
+       The form card below is pulled up so it overlaps the band's bottom edge. -->
+  <section class="submit-band">
+    <div class="submit-band-inner">
+      <header class="submit-header">
         <h1>Submit a Dataset</h1>
         <p class="header-desc">
           Suggest an open dataset containing community data.
           All submissions are reviewed before publication.
         </p>
+      </header>
+
+      <!-- Success banner. The page is static (built once, without the address), so the script
+           below shows it when Netlify Forms sends people back with ?submitted=true. -->
+      <div id="submit-success" class="success-banner" role="status" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Submission received — thank you! We'll review your suggested dataset shortly.</span>
       </div>
-    </header>
-
-    <!-- Success banner. The page is static (built once, without the address), so the script
-         below shows it when Netlify Forms sends people back with ?submitted=true. -->
-    <div id="submit-success" class="success-banner" role="status" hidden>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      <span>Submission received — thank you! We'll review your suggested dataset shortly.</span>
     </div>
+  </section>
 
+  <section class="submit-shell">
     <div class="submit-body">
       <!-- Submission form (Netlify Forms) -->
       <form
@@ -350,37 +347,11 @@ const THEME_GROUPS = [
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
           <div>
-            <strong>A file we can preview</strong>
-            <p>
-              We list datasets we can open and preview, so the URL must download the data directly
-              without a login: a CSV or TSV file, an Excel workbook (.xlsx), or a .zip that contains
-              one. We can't use yet: older Excel files (.xls), Microsoft Access databases, data
-              portals or search pages you have to click through, APIs, PDFs, or anything behind an
-              account.
-            </p>
-          </div>
-        </div>
-
-        <div class="guideline-item">
-          <div class="guideline-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <div>
             <strong>Local data</strong>
             <p>
               The data needs a geographic variable at the state level or smaller, such as a state,
               county, city or ZIP code column. We can't list data that only has national totals.
             </p>
-          </div>
-        </div>
-
-        <div class="guideline-item">
-          <div class="guideline-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <div>
-            <strong>Appropriate license</strong>
-            <p>Datasets should be licensed for reuse (e.g., CC, ODbL, public domain). Proprietary datasets will not be listed.</p>
           </div>
         </div>
 
@@ -426,54 +397,100 @@ const THEME_GROUPS = [
 
 <style>
   .submit-shell {
+    /* Straighter corners, matching the complete catalog page */
+    --radius-lg: 4px;
+    --radius-md: 3px;
+    /* White cards on the grey background, as on the catalog page */
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #FFFFFF;
     display: grid;
     gap: var(--space-8);
     max-width: 1100px;
   }
 
-  /* ── Header ─────────────────────────── */
-  .submit-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
+  /* Layout.astro gives <main> 2rem of top padding; remove it on this page so the
+     green band meets the nav bar. "body" raises specificity above the layout's rule. */
+  :global(body main) {
+    padding-top: 0;
   }
 
-  .header-icon {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.2);
-    border-radius: var(--radius-lg);
-    color: var(--color-primary);
+  /* The catalog page's light grey-green background, on this page only */
+  /* "html" raises specificity above the layout's own body rule */
+  :global(html body) {
+    background-color: #F2F7F5;
+  }
+
+  /* ── Header band ────────────────────── */
+  .submit-band {
+    --radius-lg: 4px;
+    --radius-md: 3px;
+    --band-overlap: var(--space-12);
+    background: #005B56;
+    /* Full-bleed, even inside the centered <main> */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: var(--space-12) 0 calc(var(--space-8) + var(--band-overlap));
+    margin-bottom: var(--space-8);
+  }
+
+  /* Matches <main>'s content box so the header lines up with the form below */
+  .submit-band-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .submit-band-inner > * {
+    max-width: 1100px;
   }
 
   .submit-header h1 {
     margin-bottom: var(--space-2);
+    font-size: var(--font-size-page-title);
+    color: #FFFFFF;
   }
 
   .header-desc {
     margin: 0;
-    color: var(--color-text-muted);
+    max-width: 65ch;
+    color: rgba(255, 255, 255, 0.88);
     font-size: var(--font-size-lg);
     line-height: var(--line-height-relaxed);
   }
 
-  /* ── Success banner ──────────────────── */
+  /* The form card rides up over the band's bottom edge; the guidelines sidebar
+     (which has no card background) stays below it. */
+  .submit-body > .form-card {
+    position: relative;
+    margin-top: calc(-1 * var(--band-overlap, var(--space-12)) - var(--space-8));
+    box-shadow: 0 8px 24px rgba(0, 40, 38, 0.12);
+    border-top: 20px solid #7CD3C4; /* nav-icon light teal */
+  }
+
+  @media (max-width: 640px) {
+    .submit-band {
+      padding: var(--space-8) 0 calc(var(--space-8) + var(--space-8));
+    }
+    .submit-body > .form-card {
+      margin-top: calc(-1 * var(--space-8) - var(--space-8));
+    }
+  }
+
+  /* ── Success banner (sits on the green band) ── */
   .success-banner {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-4) var(--space-5);
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: #FFFFFF;
+    border: 0;
+    border-left: 4px solid #D4A017;
     border-radius: var(--radius-lg);
-    color: var(--color-primary);
+    color: #005B56;
     font-size: var(--font-size-sm);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .success-banner[hidden] {
@@ -513,13 +530,15 @@ const THEME_GROUPS = [
     gap: var(--space-4);
   }
 
+  /* Section headings in the display font, like the page title */
   .form-section legend {
-    font-size: var(--font-size-base);
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
     font-weight: 700;
     color: var(--color-text);
     margin-bottom: var(--space-2);
     padding: 0;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     width: 100%;
     border-bottom: 1px solid var(--color-border);
     padding-bottom: var(--space-3);
@@ -623,6 +642,7 @@ const THEME_GROUPS = [
   }
 
   .form-section .geography-field legend {
+    font-family: var(--font-sans);
     font-size: var(--font-size-sm);
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -815,9 +835,19 @@ const THEME_GROUPS = [
 
   .form-notice svg { flex-shrink: 0; margin-top: 1px; }
 
+  /* Dark green, same as the header band */
   .submit-btn {
     min-width: 180px;
     gap: var(--space-2);
+    background-color: #005B56;
+    border-color: #005B56;
+    color: #FFFFFF;
+  }
+
+  .submit-btn:hover {
+    background-color: #024A45;
+    border-color: #024A45;
+    color: #FFFFFF;
   }
 
   /* ── Guidelines sidebar ──────────────── */

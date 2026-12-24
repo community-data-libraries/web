@@ -35,7 +35,7 @@ const navItemsAfter = [
 
 const dataResourcesItems = [
   { href: submitHref, label: 'Suggest a Data Resource' },
-  { href: dataCleaningHref, label: 'Data Cleaning Notebook' },
+  { href: dataCleaningHref, label: 'Data Cleaning Tool' },
   { href: `${dataResourcesHref}#lesson-plans`, label: 'Lesson Plans & Resources' },
   { href: `${dataResourcesHref}#community-activities`, label: 'Community Activities' },
 ];
@@ -84,7 +84,9 @@ function isDataResourcesActive(path: string): boolean {
         </li>
       ))}
       <li class="nav-item nav-dropdown">
-        <details class="nav-dropdown-details" open={isDataResourcesActive(currentPath) ? true : undefined}>
+        <!-- Starts closed even on Data Resources pages: open, the panel covers the page heading.
+             The summary's "active" class still marks the current section. -->
+        <details class="nav-dropdown-details">
           <summary class={`nav-link nav-summary ${isDataResourcesActive(currentPath) ? 'active' : ''}`}>
             Data Resources
           </summary>

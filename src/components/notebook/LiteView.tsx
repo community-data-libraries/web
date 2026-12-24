@@ -53,7 +53,7 @@ export default function LiteView(props: Props) {
         </button>
       </div>
 
-      {hasCells ? (
+      {hasCells && (
         <ol className="nb-steps" aria-label="Cleaning steps">
           {steps.map((step, i) => {
             const status = STATUS[step.status];
@@ -119,8 +119,6 @@ export default function LiteView(props: Props) {
             );
           })}
         </ol>
-      ) : (
-        <p className="nb-muted">Upload the file above to start. Then add cleaning steps from the menu.</p>
       )}
 
       {hasCells && cells.length === 1 && dfInfo && (
