@@ -108,23 +108,28 @@ const pageData = {
     </div>
 
     <div id="source-picker" class="source-picker" hidden>
-      <nav class="preview-breadcrumb" aria-label="Breadcrumb">
-        <a href={catalogHref} class="back-link">← Complete Catalog</a>
-      </nav>
-      <h1 class="page-title">Data Preview</h1>
+      <div class="page-band">
+        <nav class="preview-breadcrumb" aria-label="Breadcrumb">
+          <a href={catalogHref} class="back-link">← Complete Catalog</a>
+        </nav>
+        <h1 class="page-title">Data Preview</h1>
+      </div>
       <p class="page-intro">Select a dataset to see its details, a sample of its rows and summary statistics.</p>
       <ul id="source-list" class="source-grid"></ul>
     </div>
 
     <div id="preview-content" hidden>
-      <nav class="preview-breadcrumb" aria-label="Breadcrumb">
-        <a href={catalogHref} class="back-link">← Complete Catalog</a>
-      </nav>
+      <!-- Dark green band: back link, dataset title and provider -->
+      <header class="page-band">
+        <nav class="preview-breadcrumb" aria-label="Breadcrumb">
+          <a href={catalogHref} class="back-link">← Complete Catalog</a>
+        </nav>
+        <h1 class="page-title" id="source-title"></h1>
+        <p class="source-provider" id="source-provider" hidden></p>
+      </header>
 
       <header class="preview-header">
         <div class="header-main">
-          <h1 class="page-title" id="source-title"></h1>
-          <p class="source-provider" id="source-provider" hidden></p>
           <div class="description-card" id="source-description"></div>
           <p class="audience-note" id="audience-note" hidden></p>
           <p class="account-warning" id="account-warning" hidden>
@@ -805,12 +810,58 @@ const pageData = {
   </script>
 
   <style>
+    /* Same page frame as the catalog, map and community library pages:
+       grey page, dark green band meeting the nav, white square cards. */
+    :global(html body) {
+      background: #F2F7F5;
+    }
+
+    :global(body main) {
+      padding-top: 0;
+    }
+
     .preview-page {
+      --color-surface: #FFFFFF;
+      --color-secondary: #005B56;
+      --radius-xl: 4px;
+      --radius-lg: 4px;
+      --radius-md: 3px;
       display: grid;
       gap: var(--space-6);
       max-width: 1180px;
       margin: 0 auto;
-      padding: var(--space-4) 0 var(--space-12);
+      padding: 0 0 var(--space-12);
+    }
+
+    /* Full-bleed band; the side padding lines its text up with the cards below */
+    .page-band {
+      background: #005B56;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      padding: var(--space-8) calc(50vw - 50%);
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .page-band .page-title {
+      color: #FFFFFF;
+      margin: 0;
+    }
+
+    .page-band .back-link {
+      color: #7CD3C4;
+    }
+
+    .page-band .source-provider {
+      margin: 0;
+      color: #7CD3C4;
+    }
+
+    @media (max-width: 640px) {
+      .page-band {
+        padding-top: var(--space-6);
+        padding-bottom: var(--space-6);
+      }
     }
 
     #preview-content,
@@ -823,7 +874,6 @@ const pageData = {
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
     }
 
     .preview-breadcrumb {

@@ -1,4 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="15" fill="#2563eb"/>
-  <text x="50" y="70" font-size="60" text-anchor="middle" fill="white" font-family="Arial, sans-serif">📚</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Pointillist house after the CDL emblem, on a transparent background.
+       Light tab bars get deeper colours; dark tab bars get the emblem's pale ones. -->
+  <style>
+    .roof { fill: #3E8FB0; }
+    .wall { fill: #1A8C80; }
+    .ground { fill: #4FA36B; }
+    .window { fill: #23354B; }
+    .sun { fill: #E0A526; }
+    @media (prefers-color-scheme: dark) {
+      .roof { fill: #AFE5F3; }
+      .wall { fill: #7CD3C4; }
+      .ground { fill: #9ED9A0; }
+      .window { fill: #C9F0E2; }
+      .sun { fill: #FFC966; }
+    }
+  </style>
+  <circle class="sun" cx="53" cy="11" r="6.5"/>
+  <circle class="roof" cx="7.0" cy="33.0" r="3.2"/>
+  <circle class="roof" cx="12.8" cy="27.5" r="3.2"/>
+  <circle class="roof" cx="18.5" cy="22.0" r="3.2"/>
+  <circle class="roof" cx="24.2" cy="16.5" r="3.2"/>
+  <circle class="roof" cx="30.0" cy="11.0" r="3.2"/>
+  <circle class="roof" cx="35.8" cy="16.5" r="3.2"/>
+  <circle class="roof" cx="41.5" cy="22.0" r="3.2"/>
+  <circle class="roof" cx="47.2" cy="27.5" r="3.2"/>
+  <circle class="roof" cx="53.0" cy="33.0" r="3.2"/>
+  <circle class="wall" cx="12.0" cy="41.0" r="3.2"/>
+  <circle class="wall" cx="48.0" cy="41.0" r="3.2"/>
+  <circle class="wall" cx="12.0" cy="49.0" r="3.2"/>
+  <circle class="wall" cx="48.0" cy="49.0" r="3.2"/>
+  <circle class="wall" cx="12.0" cy="57.0" r="3.2"/>
+  <circle class="wall" cx="48.0" cy="57.0" r="3.2"/>
+  <circle class="ground" cx="21.0" cy="57.0" r="3.2"/>
+  <circle class="ground" cx="30.0" cy="57.0" r="3.2"/>
+  <circle class="ground" cx="39.0" cy="57.0" r="3.2"/>
+  <rect class="window" x="31" y="38" width="5" height="5" rx="1"/>
+  <rect class="window" x="31" y="44" width="5" height="5" rx="1"/>
+  <rect class="window" x="37" y="38" width="5" height="5" rx="1"/>
+  <rect class="window" x="37" y="44" width="5" height="5" rx="1"/>
 </svg>
