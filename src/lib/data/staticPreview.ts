@@ -10,8 +10,6 @@
  * No DOM or fetch here, so it runs under node:test.
  */
 
-import { AUDIENCE_LABELS, normalizeAudience } from './communityFilter.ts';
-
 export interface PreviewIndexEntry {
   status: 'ok' | 'none';
   reason?: string;
@@ -198,8 +196,3 @@ export function tableColumns(total: number, pinned: number[], max = 40): number[
   return [...picked].sort((a, b) => a - b);
 }
 
-/** "Opened from the Teacher catalog view." for ?audience=teacher (read in the browser). */
-export function audienceNote(search: string): string | null {
-  const audience = normalizeAudience(new URLSearchParams(search).get('audience'));
-  return audience ? `Opened from the ${AUDIENCE_LABELS[audience]} catalog view.` : null;
-}

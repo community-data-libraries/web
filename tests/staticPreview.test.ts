@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  audienceNote,
   chooseSlice,
   communityCounty,
   countyFileUrl,
@@ -93,11 +92,4 @@ test('scatter keeps numeric pairs only, up to the limit', () => {
 test('wide tables show the first columns plus the charted ones', () => {
   assert.deepEqual(tableColumns(3, [2]), [0, 1, 2]);
   assert.deepEqual(tableColumns(100, [75, 3, 200], 4), [0, 1, 2, 3, 75]);
-});
-
-test('the audience note is read from the browser URL', () => {
-  assert.equal(audienceNote('?source=x&audience=teacher'), 'Opened from the Teacher catalog view.');
-  assert.equal(audienceNote('?audience=community_member'), 'Opened from the Community Member catalog view.');
-  assert.equal(audienceNote('?audience=admin'), null);
-  assert.equal(audienceNote(''), null);
 });
