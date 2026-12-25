@@ -67,6 +67,10 @@ body:has(.portal) main {
   align-items: start;
 }
 
+.portal .login-cue {
+  color: #005B56;
+}
+
 /* Very light yellow, matching the yellow cards on the community library pages */
 .portal #signup-form {
   background: #FCF7EC;
