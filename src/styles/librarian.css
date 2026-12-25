@@ -1,34 +1,82 @@
 /* Librarian portal pages (/librarian/*). Imported only by those pages. */
 
+/* Same page frame as the catalog, map and community library pages:
+   grey page, slim dark green band meeting the nav, white square cards. */
+html body:has(.portal) {
+  background: #F2F7F5;
+}
+
+body:has(.portal) main {
+  padding-top: 0;
+}
+
+.portal-band {
+  background: #005B56;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: var(--space-8) 0;
+  margin-bottom: var(--space-6);
+}
+
+.portal-band .page-header {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+.portal-band h1 {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: var(--font-size-page-title);
+}
+
+@media (max-width: 640px) {
+  .portal-band {
+    padding: var(--space-6) 0;
+    margin-bottom: var(--space-5);
+  }
+}
+
 .portal {
+  --color-surface: #FFFFFF;
+  --color-secondary: #005B56;
+  --radius-xl: 4px;
+  --radius-lg: 4px;
+  --radius-md: 3px;
   display: grid;
   gap: var(--space-6);
   max-width: 820px;
-}
-
-.portal .page-header {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.portal .eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  color: var(--color-secondary);
-}
-
-.portal .page-header h1 {
-  margin: 0;
-  font-size: var(--font-size-page-title);
+  padding-bottom: var(--space-12);
 }
 
 .portal .intro {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-lg);
+  font-size: 1.0625rem;
+  line-height: var(--line-height-relaxed);
+}
+
+/* Login page: the two forms side by side, so the page uses the full content width */
+.portal:has(.auth-grid) {
+  max-width: none;
+}
+
+.portal .auth-grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Very light yellow, matching the yellow cards on the community library pages */
+.portal #signup-form {
+  background: #FCF7EC;
+  border-color: rgba(212, 160, 23, 0.25);
+}
+
+@media (min-width: 900px) {
+  .portal .auth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .portal .card {
@@ -36,7 +84,6 @@
   background: var(--color-surface);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
   display: grid;
   gap: var(--space-4);
 }

@@ -18,10 +18,14 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
   title="Community Libraries"
   description="Find a community data library by name, county, city, or state."
 >
-  <section class="libraries-shell">
+  <section class="page-band">
     <header class="page-header">
-      <p class="eyebrow">Community Libraries</p>
-      <h1>Find a community library.</h1>
+      <h1>Find a Community Library</h1>
+    </header>
+  </section>
+
+  <section class="libraries-shell">
+    <header class="page-intro">
       <p class="intro">
         Each community library is a local view of the main catalog for one county. Search by the
         library's name, its county, city, or state.
@@ -132,35 +136,58 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
   </script>
 
   <style>
-    .libraries-shell {
-      display: grid;
-      gap: var(--space-8);
+    /* Same page frame as the catalog, coverage map and create page */
+    :global(html body) {
+      background: #F2F7F5;
     }
 
-    .page-header {
-      display: grid;
-      gap: var(--space-3);
-      max-width: 70ch;
+    :global(body main) {
+      padding-top: 0;
     }
 
-    .eyebrow {
-      margin: 0;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
-      color: var(--color-secondary);
+    .page-band {
+      background: #005B56;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      padding: var(--space-8) 0;
+      margin-bottom: var(--space-6);
+    }
+
+    .page-band .page-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-6);
     }
 
     .page-header h1 {
       margin: 0;
+      color: #FFFFFF;
       font-size: var(--font-size-page-title);
+    }
+
+    @media (max-width: 640px) {
+      .page-band {
+        padding: var(--space-6) 0;
+        margin-bottom: var(--space-5);
+      }
+    }
+
+    .libraries-shell {
+      --color-surface: #FFFFFF;
+      --color-secondary: #005B56;
+      --radius-xl: 4px;
+      --radius-lg: 4px;
+      --radius-md: 3px;
+      display: grid;
+      gap: var(--space-8);
+      padding-bottom: var(--space-12);
     }
 
     .intro {
       margin: 0;
       color: var(--color-text-muted);
-      font-size: var(--font-size-lg);
+      font-size: 1.0625rem;
+      line-height: var(--line-height-relaxed);
     }
 
     .library-panel,
@@ -169,7 +196,6 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
       background: var(--color-surface);
       border-radius: var(--radius-xl);
       padding: var(--space-6);
-      box-shadow: var(--shadow-sm);
       display: grid;
       gap: var(--space-4);
       align-content: start;
@@ -277,8 +303,22 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
       color: var(--color-text-muted);
     }
 
+    /* Light yellow card, matching "Existing community libraries" on the create page */
+    .create-cta {
+      background: #FCF7EC;
+      border-color: rgba(212, 160, 23, 0.25);
+    }
+
     .create-cta .button {
       justify-self: start;
+      background: #005B56;
+      border-color: #005B56;
+      color: #FFFFFF;
+    }
+
+    .create-cta .button:hover {
+      background: #00463F;
+      border-color: #00463F;
     }
 
     @media (min-width: 768px) {

@@ -17,12 +17,14 @@ const { title, description, heading, intro } = Astro.props;
 ---
 
 <Layout title={title} description={description}>
-  <section class="portal">
+  <section class="portal-band">
     <header class="page-header">
-      <p class="eyebrow">Librarian portal</p>
       <h1>{heading}</h1>
-      {intro && <p class="intro">{intro}</p>}
     </header>
+  </section>
+
+  <section class="portal">
+    {intro && <p class="intro">{intro}</p>}
 
     <nav class="portal-nav" id="portal-nav" aria-label="Librarian portal" hidden>
       <a href={withBasePath('/librarian/')}>My libraries</a>

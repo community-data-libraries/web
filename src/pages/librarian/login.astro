@@ -17,41 +17,44 @@ const adminHref = withBasePath('/admin/');
     localhost).
   </p>
 
-  <form class="card" id="login-form" novalidate>
-    <h2>Log in</h2>
-    <div class="field">
-      <label for="login-email">Email</label>
-      <input id="login-email" name="email" type="email" autocomplete="email" required />
-    </div>
-    <div class="field">
-      <label for="login-password">Password</label>
-      <input id="login-password" name="password" type="password" autocomplete="current-password" required />
-    </div>
-    <p class="form-error" role="alert"></p>
-    <div class="actions">
-      <button type="submit">Log in</button>
-      <button type="button" class="button-secondary" data-show="forgot-form">Forgot your password?</button>
-    </div>
-  </form>
+  <!-- Log in and Create an account sit side by side on wide screens -->
+  <div class="auth-grid">
+    <form class="card" id="login-form" novalidate>
+      <h2>Already have an account? Log in.</h2>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit">Log in</button>
+        <button type="button" class="button-secondary" data-show="forgot-form">Forgot your password?</button>
+      </div>
+    </form>
 
-  <form class="card" id="signup-form" novalidate>
-    <h2>Create an account</h2>
-    <p class="note">
-      We'll email you a confirmation link. Once your email is confirmed you can register your community's library;
-      the Community Data Libraries team approves new libraries before they go live.
-    </p>
-    <div class="field">
-      <label for="signup-email">Email</label>
-      <input id="signup-email" name="email" type="email" autocomplete="email" required />
-    </div>
-    <div class="field">
-      <label for="signup-password">Password</label>
-      <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
-      <p class="field-hint">At least 8 characters.</p>
-    </div>
-    <p class="form-error" role="alert"></p>
-    <div class="actions"><button type="submit">Create account</button></div>
-  </form>
+    <form class="card" id="signup-form" novalidate>
+      <h2>Create an account</h2>
+      <p class="note">
+        We'll email you a confirmation link. Once your email is confirmed you can register your community's library;
+        the Community Data Libraries team approves new libraries before they go live.
+      </p>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="field-hint">At least 8 characters.</p>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="actions"><button type="submit">Create account</button></div>
+    </form>
+  </div>
 
   <form class="card" id="forgot-form" novalidate hidden>
     <h2>Reset your password</h2>
