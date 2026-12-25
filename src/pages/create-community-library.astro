@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import { withBasePath } from '@lib/paths';
+import { libraryHref, withBasePath } from '@lib/paths';
 
 // The full list, with search, lives on /libraries; this page only counts them.
 const libraryCount = (await getCollection('communities')).length;
@@ -9,38 +9,37 @@ const libraryCount = (await getCollection('communities')).length;
 const registerHref = withBasePath('/librarian/register/');
 const loginHref = withBasePath('/librarian/login/');
 const librariesHref = withBasePath('/libraries');
+const exampleHref = libraryHref('knox-county');
 ---
 
 <Layout
   title="Create a Community Library"
-  description="What a community data library is, how to start one, and which communities already have one."
+  description="Create a community library for your area!"
 >
-  <section class="create-shell">
+  <section class="page-band">
     <header class="page-header">
-      <p class="eyebrow">Community Libraries</p>
-      <h1>Create a community library.</h1>
+      <h1>Create a Community Library</h1>
+    </header>
+  </section>
+
+  <section class="create-shell">
+    <header class="page-intro">
       <p class="intro">
-        A community library is a local view of the main Community Data Libraries catalog. It gives
-        your community its own landing page and a catalog filtered to your place, while every
-        dataset continues to come from, and be maintained in, the main library.
+        A community library is a local view of the main Community Data Library catalog. It gives
+        your community its own landing page and a catalog filtered to your area, while every
+        dataset is maintained by the main CDL site (low maintenance!). See the
+        <a href={exampleHref}>Knox County Data Library</a> as an example.
       </p>
     </header>
 
     <div class="info-grid">
       <article class="info-card">
-        <h2>What you get</h2>
-        <ul>
-          <li>A welcome page with your community's name.</li>
-          <li>Teacher, Student, and Community Member entry points.</li>
-          <li>A community catalog filtered from the main catalog by your geography.</li>
-        </ul>
-      </article>
-      <article class="info-card">
-        <h2>What you maintain</h2>
+        <h2>By requesting the creation of a community library, you <em class="role">agree to serve as a community librarian.</em></h2>
+        As a community librarian, you agree to specify and maintain:
         <ul>
           <li>Your community's name and web address (slug).</li>
           <li>The county it serves, picked from the Census list of U.S. counties.</li>
-          <li>Who else can edit it: add colleagues as editors by email.</li>
+          <li>Who else can edit the library: add additional "librarians" as editors by email.</li>
         </ul>
         <p class="note">
           Dataset details are maintained in the main library. To add a dataset, use
@@ -50,12 +49,12 @@ const librariesHref = withBasePath('/libraries');
     </div>
 
     <section class="steps" aria-labelledby="steps-heading">
-      <h2 id="steps-heading">How to create one</h2>
+      <h2 id="steps-heading">How to <em class="role">create a community library:</em></h2>
       <ol>
         <li>
           <strong>Check the <a href={librariesHref}>list of community libraries</a>.</strong> Each county
           can have one library. If yours already has one, use the contact form on its page to reach its
-          editors instead of creating a duplicate.
+          editors instead of requesting a duplicate.
         </li>
         <li>
           <strong>Create a librarian account.</strong> <a href={loginHref}>Sign up</a> with your email
@@ -63,13 +62,13 @@ const librariesHref = withBasePath('/libraries');
         </li>
         <li>
           <strong>Register your library.</strong> Enter its name and pick your county by typing its name
-          (for example, <em>Knox Tennessee</em>). You become its first editor and can add colleagues
+          (for example, <em>Knox County</em>). You become its first editor and can add additional librarians
           afterwards.
         </li>
         <li>
           <strong>Approval.</strong> The Community Data Libraries team reviews new libraries. Once approved,
-          the site rebuilds within a few minutes and your library appears on the
-          <a href={librariesHref}>library list</a>. After that,
+          your community library will appear on the
+          <a href={librariesHref}>library list</a> in a few minutes. After that,
           your edits in the portal are published on the next rebuild, a few minutes later.
         </li>
       </ol>
@@ -94,35 +93,68 @@ const librariesHref = withBasePath('/libraries');
   </section>
 
   <style>
-    .create-shell {
-      display: grid;
-      gap: var(--space-8);
+    /* Same page frame as the catalog and coverage map: grey page, green band meeting the nav */
+    :global(html body) {
+      background: #F2F7F5;
     }
 
-    .page-header {
-      display: grid;
-      gap: var(--space-3);
-      max-width: 70ch;
+    :global(body main) {
+      padding-top: 0;
     }
 
-    .eyebrow {
-      margin: 0;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
-      color: var(--color-secondary);
+    .page-band {
+      background: #005B56;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      padding: var(--space-8) 0;
+      margin-bottom: var(--space-6);
+    }
+
+    .page-band .page-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-6);
     }
 
     .page-header h1 {
       margin: 0;
+      color: #FFFFFF;
       font-size: var(--font-size-page-title);
+    }
+
+    @media (max-width: 640px) {
+      .page-band {
+        padding: var(--space-6) 0;
+        margin-bottom: var(--space-5);
+      }
+    }
+
+    .create-shell {
+      --color-surface: #FFFFFF;
+      --color-secondary: #005B56;
+      --radius-xl: 4px;
+      --radius-lg: 4px;
+      --radius-md: 3px;
+      display: grid;
+      gap: var(--space-8);
+      padding-bottom: var(--space-12);
     }
 
     .intro {
       margin: 0;
       color: var(--color-text-muted);
-      font-size: var(--font-size-lg);
+      font-size: 1.0625rem;
+      line-height: var(--line-height-relaxed);
+    }
+
+    /* Navy phrase on a light teal (nav-icon #7CD3C4) highlight */
+    .role {
+      color: #23354B;
+      font-style: italic;
+      background: rgba(124, 211, 196, 0.35);
+      padding: 0 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
     }
 
     .info-grid {
@@ -130,11 +162,6 @@ const librariesHref = withBasePath('/libraries');
       gap: var(--space-5);
     }
 
-    @media (min-width: 900px) {
-      .info-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
 
     .info-card,
     .steps,
@@ -143,7 +170,6 @@ const librariesHref = withBasePath('/libraries');
       background: var(--color-surface);
       border-radius: var(--radius-xl);
       padding: var(--space-6);
-      box-shadow: var(--shadow-sm);
       display: grid;
       gap: var(--space-4);
       align-content: start;
@@ -175,12 +201,39 @@ const librariesHref = withBasePath('/libraries');
 
     .steps .button {
       justify-self: start;
+      background: #005B56;
+      border-color: #005B56;
+      color: #FFFFFF;
+    }
+
+    .steps .button:hover {
+      background: #00463F;
+      border-color: #00463F;
+    }
+
+    .existing-search .button {
+      background: #7CD3C4; /* nav-icon light teal, like the catalog search */
+      border-color: #7CD3C4;
+      color: #1A1A1A;
+      font-weight: 700;
+    }
+
+    .existing-search .button:hover {
+      background: #66C3B3;
+      border-color: #66C3B3;
+      color: #1A1A1A;
     }
 
     .note {
       margin: 0;
       color: var(--color-text-muted);
       font-size: var(--font-size-sm);
+    }
+
+    /* Light yellow card: the homepage's gold #D4A017 at about 8% over white */
+    .existing {
+      background: #FCF7EC;
+      border-color: rgba(212, 160, 23, 0.25);
     }
 
     .existing-search {
