@@ -131,7 +131,6 @@ const pageData = {
       <header class="preview-header">
         <div class="header-main">
           <div class="description-card" id="source-description"></div>
-          <p class="audience-note" id="audience-note" hidden></p>
           <p class="account-warning" id="account-warning" hidden>
             <span class="warning-icon" aria-hidden="true">!</span>
             Requires a free account for downloads.
@@ -186,7 +185,12 @@ const pageData = {
 
         <div class="chart-panel panel-card">
           <div class="chart-header">
-            <h2 class="section-title" id="chart-title">Focal variable plot</h2>
+            <h2 class="section-title">
+              <button type="button" class="collapse-toggle" aria-expanded="true">
+                <span id="chart-title">Focal Variable Plot</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+            </h2>
             <div class="chart-controls" id="chart-controls">
               <label class="filter-control" id="state-filter-wrap" hidden>
                 <span>State</span>
@@ -254,7 +258,12 @@ const pageData = {
 
       <div class="table-panel panel-card">
         <div class="table-header">
-          <h2 class="section-title">Data preview</h2>
+          <h2 class="section-title">
+            <button type="button" class="collapse-toggle" aria-expanded="true">
+              <span>Dataset Preview</span>
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+          </h2>
           <p class="table-meta" id="table-meta"></p>
           <p class="table-meta" id="table-columns-note" hidden></p>
         </div>
@@ -268,7 +277,10 @@ const pageData = {
       </div>
 
       <details class="summary-panel panel-card" id="summary-panel" hidden>
-        <summary class="summary-toggle">Summary statistics for every row</summary>
+        <summary class="summary-toggle section-title">
+          <span>Summary Statistics by Column</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </summary>
         <div class="summary-body" id="summary-body">
           <p class="table-meta">Loading…</p>
         </div>
@@ -279,9 +291,19 @@ const pageData = {
   <script type="application/json" id="preview-data" set:html={JSON.stringify(pageData)} />
 
   <script>
+    // Accordion: the chart and table cards fold down to their title bar.
+    for (const toggle of document.querySelectorAll<HTMLButtonElement>('.collapse-toggle')) {
+      toggle.addEventListener('click', () => {
+        const panel = toggle.closest('.panel-card');
+        const collapsed = panel?.classList.toggle('is-collapsed') ?? false;
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+    }
+  </script>
+
+  <script>
     import { withBasePath } from '@lib/paths';
     import {
-      audienceNote,
       chooseSlice,
       communityCounty,
       countyFileUrl,
@@ -465,11 +487,6 @@ const pageData = {
         $('source-provider').textContent = source.provider;
         $('source-provider').hidden = false;
       }
-      const note = audienceNote(window.location.search);
-      if (note) {
-        $('audience-note').textContent = note;
-        $('audience-note').hidden = false;
-      }
       const download = $('download-btn') as HTMLAnchorElement;
       if (source.downloadUrl) download.href = source.downloadUrl;
       else if (source.providerUrl) {
@@ -495,7 +512,7 @@ const pageData = {
 
     // Info-only sources: keep the description and datasheet, replace chart and table.
     function showPreviewUnavailable(message: string, providerUrl: string) {
-      $('chart-title').textContent = 'Data preview';
+      $('chart-title').textContent = 'Dataset Preview';
       $('chart-controls').hidden = true;
       (document.querySelector('.chart-canvas-wrap') as HTMLElement).hidden = true;
       (document.querySelector('.table-panel') as HTMLElement).hidden = true;
@@ -848,13 +865,14 @@ const pageData = {
       margin: 0;
     }
 
+    /* Pale mint: 6.5:1 on the band (the nav-icon teal is only 4.55:1) */
     .page-band .back-link {
-      color: #7CD3C4;
+      color: #C9F0E8;
     }
 
     .page-band .source-provider {
       margin: 0;
-      color: #7CD3C4;
+      color: #C9F0E8;
     }
 
     @media (max-width: 640px) {
@@ -913,8 +931,7 @@ const pageData = {
       letter-spacing: 0.01em;
     }
 
-    .page-intro,
-    .audience-note {
+    .page-intro {
       color: var(--color-text-muted);
       margin: 0 0 var(--space-4);
       font-size: var(--font-size-base);
@@ -925,15 +942,16 @@ const pageData = {
       padding: 0;
     }
 
+    /* Very light yellow, like the datasheet card */
     .description-card {
-      background: var(--color-surface-raised);
-      border: 1px solid var(--color-border);
+      background: #FCF7EC;
+      border: 1px solid rgba(212, 160, 23, 0.25);
       border-radius: var(--radius-md);
       padding: var(--space-4) var(--space-5);
       color: var(--color-text-muted);
       font-size: var(--font-size-base);
       line-height: var(--line-height-relaxed);
-      margin-bottom: var(--space-3);
+      margin-bottom: 0;
     }
 
     .account-warning {
@@ -1043,7 +1061,7 @@ const pageData = {
 
     .tag-label,
     .actions-label {
-      font-size: var(--font-size-xs);
+      font-size: var(--font-size-sm);
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -1131,7 +1149,7 @@ const pageData = {
       gap: var(--space-2);
       padding: 0.55em 1.1em;
       border-radius: var(--radius-md);
-      font-size: var(--font-size-xs);
+      font-size: var(--font-size-sm);
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -1184,10 +1202,11 @@ const pageData = {
       }
     }
 
+    /* Very light yellow, matching the yellow cards on the community library pages */
     .datasheet-panel {
       padding: var(--space-6);
-      background: var(--color-surface-raised);
-      border-color: var(--color-border);
+      background: #FCF7EC;
+      border-color: rgba(212, 160, 23, 0.25);
       align-self: stretch;
     }
 
@@ -1216,7 +1235,7 @@ const pageData = {
     }
 
     .datasheet-item dt {
-      font-size: var(--font-size-xs);
+      font-size: var(--font-size-sm);
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -1235,6 +1254,60 @@ const pageData = {
     .table-panel {
       padding: var(--space-6) var(--space-6);
       min-width: 0;
+    }
+
+    /* Accordion toggle in the card title: looks like the heading, not a button */
+    .collapse-toggle,
+    .collapse-toggle:hover {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      transform: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .collapse-toggle:focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 3px;
+    }
+
+    .chevron {
+      width: 0.5em;
+      height: 0.5em;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-0.15em) rotate(45deg);
+      transition: transform 0.15s;
+    }
+
+    .is-collapsed .chevron {
+      transform: rotate(-45deg);
+    }
+
+    /* Collapsed: keep only the title bar */
+    .panel-card.is-collapsed > :not(.chart-header):not(.table-header),
+    .panel-card.is-collapsed .chart-controls,
+    .panel-card.is-collapsed .table-meta {
+      display: none !important;
+    }
+
+    .panel-card.is-collapsed .chart-header,
+    .panel-card.is-collapsed .table-header {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .panel-card.is-collapsed {
+      align-self: start;
     }
 
     .chart-header {
@@ -1259,7 +1332,7 @@ const pageData = {
     .filter-control {
       display: grid;
       gap: var(--space-1);
-      font-size: var(--font-size-xs);
+      font-size: var(--font-size-sm);
       font-weight: 600;
       color: var(--color-text-dim);
       text-transform: uppercase;
@@ -1589,20 +1662,41 @@ const pageData = {
       color: var(--color-text);
     }
 
+    /* Same title bar and chevron as the chart and table cards; starts folded */
     .summary-panel {
-      padding: var(--space-4) var(--space-5);
+      padding: var(--space-6);
     }
 
     .summary-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
       cursor: pointer;
-      font-weight: 700;
-      color: var(--color-text);
+      list-style: none;
+    }
+
+    .summary-toggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-toggle:focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 3px;
+    }
+
+    .summary-panel:not([open]) .chevron {
+      transform: rotate(-45deg);
+    }
+
+    .summary-panel[open] .summary-toggle {
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
     }
 
     .summary-body {
       display: grid;
       gap: var(--space-3);
-      margin-top: var(--space-3);
+      margin-top: var(--space-4);
     }
 
     .summary-body :global(.summary-scroll) {
