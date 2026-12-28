@@ -2,9 +2,13 @@
 import Layout from '@layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { libraryHref, withBasePath } from '@lib/paths';
+import { librarySearchText } from '@lib/community/librarySearch';
 
-// The full list, with search, lives on /libraries; this page only counts them.
-const libraryCount = (await getCollection('communities')).length;
+// Every published library, so step 1 can search them right here (same search as /libraries).
+const communities = (await getCollection('communities')).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name)
+);
+const libraryCount = communities.length;
 
 const registerHref = withBasePath('/librarian/register/');
 const loginHref = withBasePath('/librarian/login/');
@@ -52,9 +56,47 @@ const exampleHref = libraryHref('knox-county');
       <h2 id="steps-heading">How to <em class="role">create a community library:</em></h2>
       <ol>
         <li>
-          <strong>Check the <a href={librariesHref}>list of community libraries</a>.</strong> Each county
-          can have one library. If yours already has one, use the contact form on its page to reach its
-          editors instead of requesting a duplicate.
+          <strong>Check the list of community libraries.</strong> Each county can have one library.
+          Search below for your community. If yours already has one, use the contact form on its page
+          to reach its editors instead of requesting a duplicate.
+          <div class="library-check" id="library-check">
+            {
+              libraryCount === 0 ? (
+                <p class="note">No community libraries have been created yet.</p>
+              ) : (
+                <>
+                  <form class="existing-search" id="existing-search" role="search">
+                    <label for="existing-q">Search community libraries</label>
+                    <input
+                      type="search"
+                      id="existing-q"
+                      name="q"
+                      placeholder="Try Knoxville, Knox County, or TN"
+                      autocomplete="off"
+                    />
+                  </form>
+                  <p class="note" id="existing-status" aria-live="polite">
+                    {`There ${libraryCount === 1 ? 'is' : 'are'} ${libraryCount} community ${libraryCount === 1 ? 'library' : 'libraries'} so far. Search by name, county, city, or state.`}
+                  </p>
+                  <ul class="existing-list" id="existing-list" hidden>
+                    {communities.map((community) => {
+                      const data = community.data;
+                      const location = [data.place_name, data.county, data.state_code]
+                        .filter(Boolean)
+                        .join(', ');
+                      return (
+                        <li class="existing-item" data-search={librarySearchText(data)} hidden>
+                          <a href={libraryHref(data.slug)}>{data.name}</a>
+                          <span class="existing-meta">{location}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )
+            }
+            <a href={librariesHref} class="see-all">See all community libraries</a>
+          </div>
         </li>
         <li>
           <strong>Create a librarian account.</strong> <a href={loginHref}>Sign up</a> with your email
@@ -72,25 +114,101 @@ const exampleHref = libraryHref('knox-county');
           your edits in the portal are published on the next rebuild, a few minutes later.
         </li>
       </ol>
-      <a href={registerHref} class="button">Register a library</a>
+
+      <fieldset class="confirmations">
+        <legend>Before you register</legend>
+        <label class="confirm">
+          <input type="checkbox" id="confirm-librarian" />
+          <span>I agree to assume the responsibilities of a community librarian.</span>
+        </label>
+        <label class="confirm">
+          <input type="checkbox" id="confirm-no-duplicate" />
+          <span>
+            I have reviewed the current list of libraries and confirmed one does not exist for my
+            community. That is, I am not requesting a duplicate.
+          </span>
+        </label>
+      </fieldset>
+
+      {/* A link can't be disabled, so it has no href until both boxes are ticked (see the script). */}
+      <a
+        class="button"
+        id="register-library"
+        role="link"
+        aria-disabled="true"
+        aria-describedby="register-hint"
+        data-href={registerHref}
+      >
+        Register a library
+      </a>
+      <p class="note" id="register-hint">Tick both boxes to register a library.</p>
       <p class="note">Only librarians sign in. Visitors never need an account.</p>
     </section>
-
-    <section class="existing" id="existing" aria-labelledby="existing-heading">
-      <h2 id="existing-heading">Existing community libraries</h2>
-      <p class="note">
-        {libraryCount === 0
-          ? 'No community libraries have been created yet.'
-          : `There ${libraryCount === 1 ? 'is' : 'are'} ${libraryCount} community ${libraryCount === 1 ? 'library' : 'libraries'} so far. Search by name, county, city, or state to see whether yours already has one.`}
-      </p>
-      <form class="existing-search" action={librariesHref} method="get" role="search">
-        <label for="existing-q" class="visually-hidden">Search community libraries</label>
-        <input type="search" id="existing-q" name="q" placeholder="Try Knoxville, Knox County, or TN" />
-        <button type="submit" class="button">Search libraries</button>
-      </form>
-      <a href={librariesHref} class="see-all">See all community libraries</a>
-    </section>
   </section>
+
+  <script>
+    import { matchesLibraryQuery } from '@lib/community/librarySearch';
+
+    // Step 1: search the published libraries in place.
+    const input = document.getElementById('existing-q') as HTMLInputElement | null;
+    const list = document.getElementById('existing-list');
+    const status = document.getElementById('existing-status');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.existing-item'));
+    const total = items.length;
+    const idleStatus = status?.textContent ?? '';
+
+    function applySearch() {
+      const query = input?.value.trim() ?? '';
+      if (!query) {
+        for (const item of items) item.hidden = true;
+        if (list) list.hidden = true;
+        if (status) status.textContent = idleStatus;
+        return;
+      }
+      let shown = 0;
+      for (const item of items) {
+        const ok = matchesLibraryQuery(item.dataset.search ?? '', query);
+        item.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (list) list.hidden = shown === 0;
+      if (status) {
+        status.textContent =
+          shown === 0
+            ? `No community library matches "${query}" yet. If that is your community, you can go ahead and register one.`
+            : `${shown} of ${total} ${total === 1 ? 'library' : 'libraries'} ${shown === 1 ? 'matches' : 'match'}. If one of these is your community, contact its editors instead of registering a new one.`;
+      }
+    }
+
+    input?.addEventListener('input', applySearch);
+    document.getElementById('existing-search')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      applySearch();
+    });
+
+    // Register only turns on once both boxes are ticked, and turns off again if one is unticked.
+    const register = document.getElementById('register-library') as HTMLAnchorElement | null;
+    const hint = document.getElementById('register-hint');
+    const boxes = ['confirm-librarian', 'confirm-no-duplicate']
+      .map((id) => document.getElementById(id) as HTMLInputElement | null)
+      .filter((box): box is HTMLInputElement => box !== null);
+
+    function updateRegister() {
+      if (!register) return;
+      const ready = boxes.length === 2 && boxes.every((box) => box.checked);
+      if (ready) {
+        register.href = register.dataset.href ?? '';
+        register.removeAttribute('aria-disabled');
+      } else {
+        register.removeAttribute('href');
+        register.setAttribute('aria-disabled', 'true');
+      }
+      if (hint) hint.hidden = ready;
+    }
+
+    for (const box of boxes) box.addEventListener('change', updateRegister);
+    updateRegister();
+  </script>
 
   <style>
     /* Same page frame as the catalog and coverage map: grey page, green band meeting the nav */
@@ -164,8 +282,7 @@ const exampleHref = libraryHref('knox-county');
 
 
     .info-card,
-    .steps,
-    .existing {
+    .steps {
       border: 1px solid var(--color-border);
       background: var(--color-surface);
       border-radius: var(--radius-xl);
@@ -211,17 +328,13 @@ const exampleHref = libraryHref('knox-county');
       border-color: #00463F;
     }
 
-    .existing-search .button {
-      background: #7CD3C4; /* nav-icon light teal, like the catalog search */
-      border-color: #7CD3C4;
-      color: #1A1A1A;
-      font-weight: 700;
-    }
-
-    .existing-search .button:hover {
-      background: #66C3B3;
-      border-color: #66C3B3;
-      color: #1A1A1A;
+    /* Off until both boxes are ticked: grey, no pointer, not clickable */
+    .steps .button[aria-disabled='true'] {
+      background: var(--color-border);
+      border-color: var(--color-border);
+      color: var(--color-text-muted);
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     .note {
@@ -230,22 +343,37 @@ const exampleHref = libraryHref('knox-county');
       font-size: var(--font-size-sm);
     }
 
-    /* Light yellow card: the homepage's gold #D4A017 at about 8% over white */
-    .existing {
+    .note[hidden] {
+      display: none;
+    }
+
+    /* Step 1's search: light yellow panel, matching the library list's "Don't see your community?" */
+    .library-check {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+      padding: var(--space-4);
       background: #FCF7EC;
-      border-color: rgba(212, 160, 23, 0.25);
+      border: 1px solid rgba(212, 160, 23, 0.25);
+      border-radius: var(--radius-md);
     }
 
     .existing-search {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      align-items: center;
+      display: grid;
+      gap: var(--space-2);
+      max-width: 32rem;
+    }
+
+    .existing-search label {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-text-dim);
     }
 
     .existing-search input {
-      flex: 1 1 16rem;
-      max-width: 32rem;
+      width: 100%;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       padding: var(--space-2) var(--space-3);
@@ -260,21 +388,68 @@ const exampleHref = libraryHref('knox-county');
       border-color: var(--color-primary);
     }
 
+    .existing-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .existing-list[hidden],
+    .existing-item[hidden] {
+      display: none;
+    }
+
+    .existing-item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-3);
+      align-items: baseline;
+      margin: 0;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid rgba(212, 160, 23, 0.25);
+    }
+
+    .existing-item a {
+      font-weight: 600;
+    }
+
+    .existing-meta {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-dim);
+    }
+
     .see-all {
       justify-self: start;
       font-weight: 600;
     }
 
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    .confirmations {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .confirmations legend {
+      padding: 0 var(--space-2);
+      font-weight: 600;
+    }
+
+    .confirm {
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .confirm input {
+      flex: none;
+      width: 1.125rem;
+      height: 1.125rem;
+      margin-top: 0.2em;
+      accent-color: #005B56;
     }
   </style>
 </Layout>
