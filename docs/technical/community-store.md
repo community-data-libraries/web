@@ -56,9 +56,9 @@ edits the Markdown files, but those edits only change the fallback and the seed 
 not reach the production pages. The team edits live libraries in `/librarian/` as an `admin` or
 as one of the library's editors.
 
-The database keeps fewer fields than the Markdown files. The seed copies `name`, `place_name`,
-`description` and `county_fips`; it does not copy `state_code`, `county`, `zip_codes` or
-`librarian_email(s)` (editors are added with `--editor`).
+The database keeps fewer fields than the Markdown files. The seed copies `name`, `place_name`
+(kept but no longer shown, see above), `description` and `county_fips`; it does not copy
+`state_code`, `county`, `zip_codes` or `librarian_email(s)` (editors are added with `--editor`).
 
 ## Seeding
 
@@ -135,7 +135,7 @@ under `/api/librarian/libraries`:
 |---|---|
 | `/librarian/login/` | Log in, create an account, reset a password, and handle the links in Identity emails |
 | `/librarian/` | My libraries; for admins, pending approvals, every open co-librarian request (approve or deny, with a note) and every library to manage co-librarians on |
-| `/librarian/register/` | Register a library: name, county (searchable list from the vocabulary), place name, web address, description |
+| `/librarian/register/` | Register a library: name, county (searchable list from the vocabulary), web address, description |
 | `/librarian/<slug>/edit/` | Edit details and editors; accept or decline co-librarian requests. Admins who aren't editors can manage the editors and requests but not the details |
 | `/librarian/join/?slug=<slug>` | Ask to become a co-librarian (linked from each library's contact page, and from the register page when a county is taken) |
 

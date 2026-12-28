@@ -3,11 +3,14 @@ import Layout from '@layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { libraryHref, withBasePath } from '@lib/paths';
 import { librarySearchText } from '@lib/community/librarySearch';
+import { communityDisplay } from '@lib/data/communityFilter';
 
 // Same collection that generates the community pages, so the list matches what is published.
-const communities = (await getCollection('communities')).sort((a, b) =>
-  a.data.name.localeCompare(b.data.name)
-);
+// Each library is listed by the same county and state title as its own page (web#66), e.g.
+// "Knox County, TN Community Data Library", never by the librarian-entered place name.
+const communities = (await getCollection('communities'))
+  .map((community) => ({ community, title: communityDisplay(community.data).libraryTitle }))
+  .sort((a, b) => a.title.localeCompare(b.title));
 
 const createHref = withBasePath('/create-community-library');
 const total = communities.length;
@@ -27,8 +30,8 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
   <section class="libraries-shell">
     <header class="page-intro">
       <p class="intro">
-        Each community library is a local view of the main catalog for one county. Search by the
-        library's name, its county, city, or state.
+        Each community library is a local view of the main catalog for one county. Search by its
+        county, state, or county FIPS code.
       </p>
     </header>
 
@@ -47,24 +50,21 @@ const countLabel = `${total} ${total === 1 ? 'library' : 'libraries'}`;
                 type="search"
                 id="library-q"
                 name="q"
-                placeholder="Try Knoxville, Knox County, or TN"
+                placeholder="Try Knox County, TN, or 47093"
                 autocomplete="off"
               />
             </form>
 
             <ul class="library-list" id="library-list">
-              {communities.map((community) => {
+              {communities.map(({ community, title }) => {
                 const data = community.data;
-                const location = [data.county, data.state_code].filter(Boolean).join(', ');
                 return (
                   <li class="library-item" data-search={librarySearchText(data)}>
                     <a href={libraryHref(data.slug)} class="library-name">
-                      {data.name}
+                      {title}
                     </a>
                     <span class="library-meta">
-                      {data.place_name && `${data.place_name} · `}
-                      {location}
-                      {data.county_fips && ` · FIPS ${data.county_fips}`}
+                      {data.state_name} · FIPS {data.county_fips}
                     </span>
                     {data.description && <p class="library-description">{data.description}</p>}
                   </li>
